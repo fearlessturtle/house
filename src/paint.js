@@ -1,15 +1,17 @@
 // Pictures drawn in the browser: signs, windows, the city and the ice.
 import * as THREE from 'three';
-import { rng } from './kit.js';
+import { rng, tone, shade } from './kit.js';
 
 export const FONT = 'Consolas, "Cascadia Code Variable", monospace';
-export function paint(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+// In the rooms, a picture is painted again with the shades of baby blue.
+let table; const recolor = (x, w, h) => { table ??= Array.from({ length: 256 }, (_, i) => shade(i / 255)); const d = x.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const s = table[(a[i] * 77 + a[i + 1] * 151 + a[i + 2] * 28) >> 8]; a[i] = s[0]; a[i + 1] = s[1]; a[i + 2] = s[2]; } x.putImageData(d, 0, 0); };
+export function paint(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h); if (tone.map) recolor(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 export const picture = (map, w, h, power = 1, more = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, color: new THREE.Color(power, power, power), ...more }));
 const fall = (x, h, list) => { const g = x.createLinearGradient(0, 0, 0, h); list.forEach((c, i) => g.addColorStop(i / (list.length - 1), c)); return g; };
 
 // A soft round patch of coloured light, much cheaper than a real lamp.
 const soft = paint(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(255,255,255,${(1 - i / 8) ** 2.2})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
-export function wash(scene, color, w, h, [x, y, z], [rx, ry] = [0, 0], power = 0.5) { const m = picture(soft, w, h, 1, { blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }); m.material.color.set(color).multiplyScalar(power); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); m.renderOrder = 3; scene.add(m); return m; }
+export function wash(scene, color, w, h, [x, y, z], [rx, ry] = [0, 0], power = 0.5) { const m = picture(soft, w, h, 1, { blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }); m.material.color.set(color); if (tone.map) tone.map(m.material.color, 'lamp'); m.material.color.multiplyScalar(power); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); m.renderOrder = 3; scene.add(m); return m; }
 
 // The big neon sign over the shop front.
 export const neonName = (rows) => paint(1400, 250, (x, w, h) => {

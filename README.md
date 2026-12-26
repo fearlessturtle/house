@@ -24,7 +24,7 @@ NeuroScope, Sports Manager, Exam Scheduler, their pictures, the CV, the books an
 
 - Take eggs from the fridge, fry them and eat them at the table. Or cook spaghetti.
 - Wash the clothes, take them out and put them in the wardrobe upstairs.
-- Put on the winter clothes, take the skates from the wardrobe, walk to the lake and lace them up. Then try the jumps, the spins or a whole program.
+- Put on the winter clothes, take the skates from the wardrobe, walk to the lake and lace them up. Then try the jumps, the spins or a program. One program follows the elements of Kamila Valieva's short program "In Memoriam" (2021-22). `Stop` or `Go home` ends it at any moment.
 - Sit on the sofa and use the music player, read a book in an armchair, or lie down on the bed.
 
 ## Change it
@@ -34,6 +34,7 @@ NeuroScope, Sports Manager, Exam Scheduler, their pictures, the CV, the books an
 | File | |
 | --- | --- |
 | `outside.js` | the house from outside, the island and the ice |
+| `tree.js` | the New Year trees |
 | `roof.js` | the curved tiled roofs |
 | `inside.js` | the living room, the kitchen and the bedroom |
 | `piano.js`, `scores.js` | the music room, her hands, and the pieces |

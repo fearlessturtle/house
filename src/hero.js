@@ -133,8 +133,21 @@ export function makeHero(night) {
     camel: { pitch: 1.32, lean: -0.08, ll: -1.32, lk: 0.05, rl: 0.22, rk: 0.02, la: 0.1, ra: 0.1, lo: 1.35, ro: 1.35, le: 0, re: 0, bow: -0.7 },
     layback: { lean: -0.75, ll: 0.05, rl: 0.55, rk: 1.25, rz: 0.3, la: -2.5, ra: -2.5, lo: 0.55, ro: 0.55, le: -0.7, re: -0.7, bow: -0.55 },
     biellmann: { pitch: 0.3, lean: -0.62, ll: -0.3, lk: 0.03, rl: 2.45, rk: 0.75, la: -3.0, ra: -3.0, lo: 0.05, ro: 0.05, le: -0.35, re: -0.35, bow: -0.35 },
+    // for the programs: arms over her head in the air, turns on one foot, an Ina Bauer, a spread eagle, a lunge, and gestures
+    rippon: { lean: 0.02, ll: 0.06, rl: -0.1, lz: 0.1, rz: -0.1, lk: 0.08, rk: 0.1, la: -3.0, ra: -3.0, lo: -0.12, ro: -0.12, le: -0.15, re: -0.15, bow: -0.1 },
+    twizzle: { lean: 0.05, ll: 0.02, lk: 0.06, rl: -0.25, rk: 0.95, rz: -0.12, la: -2.95, ra: -0.6, lo: 0.05, ro: -0.25, le: -0.1, re: -1.4 },
+    bauer: { lean: -0.72, ll: -0.75, lk: 1.0, lz: -0.1, rl: 0.75, rk: 0.02, rz: 0.12, la: -2.6, ra: -2.3, lo: 0.5, ro: 0.8, le: -0.2, re: -0.2, bow: -0.5 },
+    eagle: { lean: -0.12, lz: -0.55, rz: 0.55, lk: 0.02, rk: 0.02, la: -0.5, ra: -0.5, lo: 1.5, ro: 1.5, le: -0.1, re: -0.1, bow: -0.2 },
+    lunge: { lean: 0.1, ll: -1.35, lk: 1.55, rl: 1.05, rk: 0.12, la: -2.2, ra: 0.5, lo: 0.3, ro: 0.9, le: -0.2, re: -0.1, bow: -0.2 },
+    reach: { lean: -0.16, ll: 0.03, rl: 0.3, rk: 0.35, la: -2.9, ra: 0.25, lo: 0.12, ro: 0.7, le: -0.1, re: -0.2, bow: -0.4 },
+    reachR: { lean: -0.16, rl: 0.03, ll: 0.3, lk: 0.35, ra: -2.9, la: 0.25, ro: 0.12, lo: 0.7, re: -0.1, le: -0.2, bow: -0.4 },
+    hug: { lean: 0.2, ll: 0.02, rl: 0.22, rk: 0.3, la: -1.0, ra: -1.0, lo: -0.35, ro: -0.35, le: -1.55, re: -1.55, bow: 0.42 },
+    sway: { lean: -0.05, ll: -0.1, lk: 0.3, rl: 0.55, rk: 0.1, rz: 0.4, la: -1.5, ra: -1.2, lo: 1.0, ro: 0.2, le: -0.3, re: -0.7, twist: 0.45 },
+    swayR: { lean: -0.05, rl: -0.1, rk: 0.3, ll: 0.55, lk: 0.1, lz: -0.4, ra: -1.5, la: -1.2, ro: 1.0, lo: 0.2, re: -0.3, le: -0.7, twist: -0.45 },
+    kneel: { lean: 0.15, ll: -1.45, lk: 1.55, rl: 0.15, rk: 1.5, la: -2.5, ra: -2.2, lo: 0.4, ro: 0.55, le: -0.3, re: -0.3, bow: -0.35 },
+    fly: { pitch: 0.75, lean: 0.1, ll: 0.75, lk: 0.1, rl: 0.35, rk: 0.1, la: -0.2, ra: -0.2, lo: 1.45, ro: 1.45, le: 0, re: 0, bow: -0.4 },
     bow: { lean: 0.95, ll: 0.12, rl: 0.75, lk: 0.25, rk: 0.2, la: -0.6, ra: 0.5, lo: 1.1, ro: 1.1, le: -0.2, re: -0.2, bow: 0.3 },
-  }, FEET = new Set(['back', 'prep', 'pick', 'land', 'spin', 'sitspin', 'camel', 'layback', 'biellmann', 'bow', 'skate']);
+  }, FEET = new Set(['back', 'prep', 'pick', 'land', 'spin', 'sitspin', 'camel', 'layback', 'biellmann', 'bow', 'skate', 'twizzle', 'bauer', 'eagle', 'lunge', 'reach', 'reachR', 'hug', 'sway', 'swayR', 'kneel']);
   return {
     root, face: paint, wear, dress,
     hold(o) { hand.clear(); if (o) hand.add(o); }, get held() { return hand.children[0] ?? null; },
@@ -146,7 +159,7 @@ export function makeHero(night) {
       else if (act === 'walk') Object.assign(want, { hy: Math.abs(c) * 0.075 * v - 0.02 * v, lean: 0.17 * v + idle * 0.5, bow: idle, ll: s * 0.95 * v, rl: -s * 0.95 * v, lk: 0.12 + Math.max(0, -c) * 1.35 * v, rk: 0.12 + Math.max(0, c) * 1.35 * v, la: -s * 0.95 * v + 0.05, ra: s * 0.95 * v + 0.05, lo: 0.16 + 0.06 * v + idle, ro: 0.16 + 0.06 * v + idle, le: -0.25 - 1.05 * v, re: -0.25 - 1.05 * v });
       else if (act === 'use') { want.la += Math.sin(t * 7) * 0.16; want.ra += Math.cos(t * 7) * 0.16; } else if (act === 'type') { want.le += Math.sin(t * 13) * 0.08; want.re += Math.cos(t * 11) * 0.08; } else if (act === 'eat') Object.assign(want, POSES.sit, { la: -0.9 + Math.sin(t * 4) * 0.35, le: -1.35, ra: -0.7, re: -0.6, lean: 0.08 }); else if (act === 'sit' || act === 'listen') want.lean += idle; else if (act === 'lace') want.la += Math.sin(t * 9) * 0.12;
       if (full) Object.assign(want, { la: -0.75, ra: -0.75, lo: 0.02, ro: 0.02, le: -0.75, re: -0.75 }); if (wear.winter) { want.lo += 0.12; want.ro += 0.12; }
-      const k = 1 - Math.exp(-dt * (act === 'walk' && v > 0.2 ? 26 : act === 'air' ? 20 : 11)); for (const n in want) now[n] = (now[n] ?? want[n]) + (want[n] - (now[n] ?? want[n])) * k;
+      const k = 1 - Math.exp(-dt * (act === 'walk' && v > 0.2 ? 26 : act === 'air' || act === 'rippon' ? 20 : 11)); for (const n in want) now[n] = (now[n] ?? want[n]) + (want[n] - (now[n] ?? want[n])) * k;
       // on the ice her height follows from the leg that she stands on
       const reach = (a, b) => 0.43 * Math.cos(a + now.pitch) + 0.55 * Math.cos(a + b + now.pitch); spinning += ((FEET.has(act) ? 1 : 0) - spinning) * k; hips.position.y = 0.98 + now.hy + (Math.max(reach(now.ll, now.lk), reach(now.rl, now.rk)) - 0.98) * spinning; hips.rotation.x = now.pitch;
       chest.rotation.x = now.lean; chest.rotation.y = s * 0.12 * v + now.twist; hips.rotation.y = -s * 0.1 * v; head.rotation.x = now.bow - now.lean * 0.6; head.rotation.y = act === 'walk' && !v ? Math.sin(t * 0.6) * 0.22 : 0; head.rotation.z = Math.sin(t * 0.8) * 0.035;

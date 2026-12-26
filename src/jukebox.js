@@ -27,6 +27,8 @@ export function makeJukebox(ctx, out) {
     start() { if (this.playing && !hushed) return; if (real() && frame && live) { playing = true; hushed = false; card.hidden = false; tell('playVideo'); } else begin(); },
     stop() { playing = hushed = false; own.stop(); if (frame && live) { tell('pauseVideo'); card.hidden = true; } else unload(); },
     skip(by) { const on = this.playing; own.stop(); song = (this.song + by + count) % count; unload(); if (on) begin(); else if (!real()) own.skip(song - songs.length - own.song); },
+    // one song from the list, from its start
+    pick(title) { const i = songs.findIndex((s) => s.title === title); if (i < 0) return; own.stop(); unload(); song = i; begin(); },
     // the sound button
     hush(quiet) { if (!real() || !playing || quiet === hushed) return; hushed = quiet; if (live) tell(quiet ? 'pauseVideo' : 'playVideo'); else if (quiet) unload(); else load(); card.hidden = quiet; },
     // YouTube gives no sound to measure, so the bars of the real songs dance to a beat of their own

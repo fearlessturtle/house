@@ -48,3 +48,13 @@ svg { fill: none; } .wave { stroke: currentColor; stroke-width: 1.9; stroke-line
 .cover { position: absolute; inset: -12px -14px; border-radius: 12px; background: var(--cover); box-shadow: 0 26px 60px rgb(10 8 30 / .5), inset 0 0 0 3px #ffe9b4; }
 .turn { position: absolute; top: 50%; width: 48px; height: 72px; margin-top: -36px; border: 0; border-radius: 14px; background: none; color: var(--ink2); padding: 8px; } .turn:hover { background: rgb(111 134 216 / .16); } .turn:disabled { opacity: 0; pointer-events: none; } .turn.back { left: 0; } .turn.next { right: 0; }
 .hand { position: absolute; bottom: -46px; width: 74px; height: 120px; background: linear-gradient(#ffdccb 0 62%, #a9e4ff 62% 74%, #33205a 74%); } .hand.l { left: -46px; } .hand.r { right: -46px; }
+
+/* inside the house everything is baby blue */
+body:is([data-place=hall], [data-place=music]) { --back: #071a2e; --panel: rgb(9 32 56 / .95); --ink: #f3fbff; --soft: #b5dffa; --pink: #a9dcff; --cyan: #d8f3ff; --line: rgb(169 220 255 / .45); }
+body:is([data-place=hall], [data-place=music]) :is(#hud > *, #hint, #tag, #acts button) { background: rgb(9 36 62 / .84); } body:is([data-place=hall], [data-place=music]) :is(#hud > :hover, #acts button:not(:disabled):hover) { background: #1c5484; } body:is([data-place=hall], [data-place=music]) .btn:not(.quiet):hover { background: #d8f3ff; } body:is([data-place=hall], [data-place=music]) :is(#b-door, #close, .btn:not(.quiet), #acts kbd) { color: #06243f; }
+/* while she skates to a song, its player stays small, in a corner */
+body[data-place=outside] #tube section, body:not([data-place]) #tube section { left: auto; right: 16px; bottom: auto; top: 76px; width: 222px; font-size: 13px; } @media (max-width: 820px) { body[data-place=outside] #tube section, body:not([data-place]) #tube section { left: auto; right: 10px; translate: none; margin: 0; top: 60px; } }
+/* during a program: no hint over the title, and on a narrow screen the player goes to the bottom, beside the two buttons */
+body.show #hint { opacity: 0; } body.show #jump { display: none; }
+@media (max-width: 820px) and (orientation: portrait) { body.show #tube section { top: auto; right: auto; left: 10px; bottom: 14px; } body.show #tube header { overflow: hidden; white-space: nowrap; } body.show #acts { left: auto; right: 10px; bottom: 24px; width: 118px; padding: 0; translate: none; flex-direction: column; } }
+body:is([data-place=hall], [data-place=music]) #b-sound[aria-pressed=true] { background: #a8dcff; color: #06263f; } body.show #tube header > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

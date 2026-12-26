@@ -101,6 +101,7 @@ export const songs = [
   { artist: 'Britney Spears', title: 'Criminal', file: 'criminal.mp4', youtube: 's6b33PTbGxk' },
   { artist: 'Britney Spears', title: 'Oops!... I Did It Again', file: 'oops_i_did_it_again.mp4', youtube: 'CduA0TULnow' },
   { artist: 'Britney Spears', title: '...Baby One More Time', file: 'baby_one_more_time.mp4', youtube: 'C-u5WLJ9Yk4' },
+  { artist: 'Kirill Richter', title: 'In Memoriam', file: 'in_memoriam.mp4', youtube: 'XWC4u5TlF-E' }, // she skates to this one
 ];
 
 // The song in the headphones on the desk.

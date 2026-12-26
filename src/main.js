@@ -28,7 +28,7 @@ async function boot() {
   await Promise.race([document.fonts.load('800 40px Consolas, "Cascadia Code Variable"', 'MÜ'), new Promise((r) => setTimeout(r, 900))]);
   const canvas = renderer.domElement, FOV = 42; night.value = 1; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   // what shiny things reflect
-  const pm = new THREE.PMREMGenerator(renderer), studio = new THREE.Scene(); studio.background = new THREE.Color('#1c1440'); for (const [c, p, x, y, z, w, h] of [['#ffb3e0', 5, 0, 6, 0, 7, 7], ['#ff4fb8', 6, -6, 1, 0, 2, 5], ['#3fdcff', 6, 6, 1, 0, 2, 5], ['#ffc48f', 4, 0, 1, 6, 8, 3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(p), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); } const shine = pm.fromScene(studio, 0.03).texture;
+  const pm = new THREE.PMREMGenerator(renderer), shines = (back, ...colors) => { const studio = new THREE.Scene(); studio.background = new THREE.Color(back); for (const [c, p, x, y, z, w, h] of [[colors[0], 5, 0, 6, 0, 7, 7], [colors[1], 6, -6, 1, 0, 2, 5], [colors[2], 6, 6, 1, 0, 2, 5], [colors[3], 4, 0, 1, 6, 8, 3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(p), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); } return pm.fromScene(studio, 0.03).texture; }, shine = shines('#1c1440', '#ffb3e0', '#ff4fb8', '#3fdcff', '#ffc48f'), blueShine = shines('#2f7db4', '#d4f4ff', '#7fd0ff', '#a8e4ff', '#c4eeff');
 
   const out = makeOutside(); out.scene.environment = shine; out.scene.environmentIntensity = 0.24; let home = null, music = null, life = null; // the rooms are built a moment later
   const hero = makeHero(night), twin = makeHero(night), wear = { winter: false, skates: false }, P = { x: out.start[0], y: 0, z: out.start[1], h: 0, vx: 0, vz: 0, vy: 0, level: 0 }; twin.root.visible = false; const mirror = new THREE.Group(); mirror.scale.y = -1; mirror.add(twin.root); out.scene.add(mirror);
@@ -59,13 +59,15 @@ async function boot() {
   const book = makeBook(() => closeBook(), () => audio.tone('triangle', 700, 300, 0.09, 0.05)); const read = (id) => { document.body.classList.add('reading'); book.show(id); }, closeBook = () => { book.hide(); document.body.classList.remove('reading'); canvas.focus(); };
 
   // ── the lake ──
-  const skater = makeSkater(P, { name: (t) => { if (t) ui.figure(t); else setTimeout(() => skater.busy || ui.figure(''), 900); }, dust: (n) => puff(n), sound: (k) => (k === 'leap' ? audio.hop() : k === 'land' ? audio.noise(3800, 0.3, 0.35) : audio.noise(1800, 1.2, 0.12)) });
+  const skater = makeSkater(P, { name: (t) => { if (t) ui.figure(t); else if (skater.program) ui.figure(''); else setTimeout(() => skater.busy || ui.figure(''), 900); }, dust: (n) => puff(n), sound: (k) => (k === 'leap' ? audio.hop() : k === 'land' ? audio.noise(3800, 0.3, 0.35) : audio.noise(1800, 1.2, 0.12)) });
   const bench = () => { rest = { act: 'bench', pose: ['lace', out.bench.sit[0], out.bench.sit[1], out.bench.sit[2], out.bench.turn] }; menu(); }, setSkates = (on) => { wear.skates = on; for (const h of [hero, twin]) { h.wear.skates = on; h.dress(); } };
   const lace = () => script(async (s) => { await s.walk(out.bench.at); bench(); P.vx = P.vz = 0; farGoal = 0.15; life.carry('skates'); ui.hint('she laces up her skates', 3000); await s.wait(1.2); life.carry(null); for (let i = 0; i < 4; i++) { audio.noise(2400, 0.16, 0.16); await s.wait(0.55); if (i === 1) setSkates(true); } rest = null; [P.x, P.z] = out.bench.ice; P.h = Math.atan2(P.x - ISLE.x, P.z - ISLE.z); P.vx = Math.sin(P.h) * 2.5; P.vz = Math.cos(P.h) * 2.5; farGoal = 0.3; yawGoal = 0.5; puff(10); ui.hint(touchy ? 'drag to skate, and choose a figure' : 'WASD to skate, space for an Axel, and choose a figure below'); });
-  const unlace = (then) => script(async (s) => { skater.stop(); ui.figure(''); if (fromIsle(P.x, P.z) > 0.95) await s.walk(out.bench.ice); bench(); P.vx = P.vz = 0; await s.wait(1); setSkates(false); life.carry('skates'); await s.wait(0.8); rest = null; [P.x, P.z] = out.bench.at; P.h = -0.6; then?.(); });
+  const unlace = (then) => script(async (s) => { skater.stop(); ui.figure(''); endMusic(); if (fromIsle(P.x, P.z) > 0.95) await s.walk(out.bench.ice); bench(); P.vx = P.vz = 0; await s.wait(1); setSkates(false); life.carry('skates'); await s.wait(0.8); rest = null; [P.x, P.z] = out.bench.at; P.h = -0.6; then?.(); });
   // everything at once, for a visitor who only wants to skate
   const ready = async () => { if (busy) return; busy = true; $('#fade').classList.add('on'); await Promise.all([rooms(), new Promise((r) => setTimeout(r, 380))]); halt(); goal = null; wear.winter = true; for (const h of [hero, twin]) { h.wear.winter = true; h.dress(); } life.carry('skates'); life.dress(); audio.star(); $('#fade').classList.remove('on'); busy = false; lace(); };
   const byLake = () => fromIsle(P.x, P.z) > 0.78;
+  // a program can be left at any moment
+  let show = false; const endMusic = () => { if (show) { show = false; audio.music?.stop(); } }, endShow = () => { skater.stop(); P.vx *= 0.4; P.vz *= 0.4; ui.figure(''); endMusic(); menu(); };
   const lakeside = () => { const holds = life?.S.held === 'skates'; if (holds && wear.winter) return lace(); walk([11.2, 9.9], () => { ui.hint('her winter clothes and the skates are in the wardrobe upstairs'); }); };
 
   // ── what she can do now: the buttons at the bottom ──
@@ -73,8 +75,8 @@ async function boot() {
   function menu() {
     if (doing || (rest?.act === 'bench')) return ui.acts(null);
     if (place === 'outside') {
-      if (wear.skates) { const go = (id) => () => { goal = null; skater.start(id); sub = null; farGoal = Math.min(farGoal, 0.35); menu(); }; if (skater.busy) return ui.acts(null);
-        return ui.acts(sub === 'jumps' ? [...Object.entries(JUMPS).map(([id, [n]]) => B(n, go(id))), B('Back', () => { sub = null; menu(); })] : sub === 'spins' ? [...Object.entries(SPINS).map(([id, [n]]) => B(n, go(id))), B('Back', () => { sub = null; menu(); })] : [B('Jumps', () => { sub = 'jumps'; menu(); }), B('Spins', () => { sub = 'spins'; menu(); }), B('Skate a whole program', go('program')), B('Take the skates off', () => unlace())]); }
+      if (wear.skates) { const go = (id) => () => { goal = null; skater.start(id); sub = null; farGoal = Math.min(farGoal, 0.35); menu(); }; if (skater.busy) return ui.acts(skater.program ? [B('Stop', endShow), B('Go home', () => { endShow(); unlace(() => enter('hall')); })] : null);
+        return ui.acts(sub === 'jumps' ? [...Object.entries(JUMPS).map(([id, [n]]) => B(n, go(id))), B('Back', () => { sub = null; menu(); })] : sub === 'spins' ? [...Object.entries(SPINS).map(([id, [n]]) => B(n, go(id))), B('Back', () => { sub = null; menu(); })] : [B('Jumps', () => { sub = 'jumps'; menu(); }), B('Spins', () => { sub = 'spins'; menu(); }), B('In Memoriam program', () => { audio.playMusic(); audio.music.pick('In Memoriam'); pressed(); show = true; go('memoriam')(); }), B('Free program', go('program')), B('Take the skates off', () => unlace())]); }
       if (life?.S.held === 'skates') return ui.acts([B('Put the skates on', lace)]);
       const d = byLake(); return ui.acts(d ? [B('Get dressed and bring the skates', ready), B('Go to the wardrobe', () => enter('hall', null, () => goTo('wardrobe')))] : null);
     }
@@ -93,7 +95,7 @@ async function boot() {
   const tookOver = () => { goal = null; if (rest && rest.act !== 'bench') rise(); if (!(rest?.act === 'bench')) halt(); };
   addEventListener('keydown', (e) => {
     if (ui.running || e.ctrlKey || e.metaKey || e.altKey) return; if (!book.root.hidden) { if (e.code === 'Escape') closeBook(); else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') book.turn(e.code === 'ArrowRight' ? 1 : -1); return; }
-    if (e.code === 'Escape') { if (ui.open) ui.hide(); else if (sub) { sub = null; menu(); } else if (rest && rest.act !== 'bench') rise(); else if (place === 'music') enter('hall', 'music'); else if (place === 'hall') enter('outside'); return; }
+    if (e.code === 'Escape') { if (ui.open) ui.hide(); else if (skater.program) endShow(); else if (sub) { sub = null; menu(); } else if (rest && rest.act !== 'bench') rise(); else if (place === 'music') enter('hall', 'music'); else if (place === 'hall') enter('outside'); return; }
     if (e.target.closest?.('button, a, .shots') && ['Enter', 'Space', 'ArrowLeft', 'ArrowRight'].includes(e.code)) return; if (ui.open || busy) return;
     if (/^(Digit|Numpad)[1-9]$/.test(e.code) && !e.repeat) { ui.press(Number(e.code.slice(-1)) - 1); return; }
     if (rest?.act === 'piano') { const n = NOTES.indexOf(e.code); if (n >= 0 || KEY[e.code]) { e.preventDefault(); if (n >= 0 && !e.repeat) playNote(60 + n); return; } }
@@ -117,6 +119,7 @@ async function boot() {
   // ── what a click does ──
   function use(h) {
     if (busy || rest?.act === 'bench') return; const { act } = h; if (act === 'player') return key(player.press(h.uv)); if (act === 'projects' || act === 'about' || act === 'hello') return ui.show(act); if (act?.startsWith('open:')) return ui.show(act.slice(5));
+    if (act === 'tree' && !skater.busy) { world().party(); audio.star(); return ui.hint('happy new year!', 5000); }
     if (rest && act === rest.act) return; if (skater.busy) return;
     if (wear.skates) { if (act === 'ice') { halt(); return walk([h.x, h.z]); } return unlace(() => use(h)); }
     if (act === 'ice') { halt(); farGoal = Math.min(farGoal, 0.6); return lakeside(); } halt(); if (rest) rise(); if (act === 'floor') return walk([h.x, h.z, place === 'hall' && h.y > 2]); if (act === 'enter') return walk(out.door, () => enter('hall')); goTo(act);
@@ -151,10 +154,10 @@ async function boot() {
   }
   const label = () => { $('#b-door').textContent = { outside: 'Come in', hall: 'Go outside', music: 'Living room' }[place]; };
   let building = null, player = null; const rooms = () => (building ??= (async () => {
-    home = makeInside(); home.scene.environment = shine; home.scene.environmentIntensity = 0.3; player = makePlayer(); home.scene.add(player.root); life = makeLife({ home, heroes: [hero, twin], wear, script, ui, audio, menu, rise, read, key, rest: () => rest?.act, dressed: () => music?.sleeves(...(wear.winter ? ['#f7a6cf', '#fff7fb'] : ['#33205a', '#8fe6ff'])), lake: () => script(async (s) => { await s.go('leave'); }) });
+    home = makeInside(); home.scene.environment = blueShine; home.scene.environmentIntensity = 0.3; player = makePlayer(); home.scene.add(player.root); life = makeLife({ home, heroes: [hero, twin], wear, script, ui, audio, menu, rise, read, key, rest: () => rest?.act, dressed: () => music?.sleeves(...(wear.winter ? ['#f7a6cf', '#fff7fb'] : ['#33205a', '#8fe6ff'])), lake: () => script(async (s) => { await s.go('leave'); }) });
     await warm(home.scene); setTimeout(musicRoom, 1500);
   })()); const warm = (scene) => Promise.race([renderer.compileAsync(scene, cam).catch(() => {}), new Promise((r) => setTimeout(r, 6000))]);
-  function musicRoom() { if (music) return; music = makePianoRoom(); music.scene.environment = shine; music.scene.environmentIntensity = 0.34; music.ended = menu; life.dress(); warm(music.scene); }
+  function musicRoom() { if (music) return; music = makePianoRoom(); music.scene.environment = blueShine; music.scene.environmentIntensity = 0.34; music.ended = menu; life.dress(); warm(music.scene); }
 
   // ── one step ──
   const floorAt = () => (place !== 'hall' ? 0 : P.level === 2 ? clamp((S.z1 - P.z) / (S.z1 - S.z0), 0, 1) * S.up : P.level === 1 ? home.UP : 0);
@@ -172,9 +175,10 @@ async function boot() {
   function step(dt) {
     const t = (clock.value += dt), w = world(); let x = 0, z = 0, push = 0; w.update(t, dt); life?.step(dt, true); for (let i = timers.length - 1; i >= 0; i--) if ((timers[i].t -= dt) <= 0) { const [q] = timers.splice(i, 1); q.f(); }
     const both = place === 'outside' ? [hero, twin] : [hero], iced = wear.skates && !rest; let side = 0;
+    document.body.classList.toggle('show', !!(iced && skater.busy && skater.program));
     if (iced && skater.busy) {
       const s = skater.step(dt); if (P.y < 0.02) cuts(s.turning ? 0.06 : 0.12); if (s.turning && (last += dt) > 0.12) { last = 0; puff(1, 0.3); } audio.drive(s.turning ? 6 : P.y > 0.02 ? 0 : 5); lean = 0;
-      for (const h of both) { h.root.position.set(P.x, P.y + 0.14, P.z); h.root.rotation.set(0, P.h, 0); h.pose(dt, t, s.pose, s.speed); } if (!skater.busy) menu();
+      for (const h of both) { h.root.position.set(P.x, P.y + 0.14, P.z); h.root.rotation.set(0, P.h, 0); h.pose(dt, t, s.pose, s.speed); } if (!skater.busy) { endMusic(); menu(); }
     } else if (!rest) {
       const f = (keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0) - thumb.y, s = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0) + thumb.x, m = Math.min(1, Math.hypot(f, s)); if (doing) { /* she stands still while she works */ }
       else if (m > 0.1) { x = (Math.cos(yaw) * s - Math.sin(yaw) * f) / Math.hypot(f, s); z = (-Math.sin(yaw) * s - Math.cos(yaw) * f) / Math.hypot(f, s); side = s; push = m * (keys.has('run') ? 1.45 : 1); goal = null; if (spot) { leave(); menu(); } }

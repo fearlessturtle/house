@@ -74,6 +74,10 @@ export function taperTube(points, r0, r1, seg = 14, sides = 8, power = 1) {
 
 // Everything built while `tone.map` is set gets its colours changed by it: the room uses this.
 export const tone = { map: null };
+// The rooms have one colour only: baby blue. This turns any colour into the shade of it that is as light.
+const SHADES = [[0, 7, 26, 46], [0.2, 31, 81, 128], [0.42, 79, 152, 207], [0.62, 112, 186, 238], [0.8, 150, 210, 248], [0.92, 196, 232, 253], [1, 240, 250, 255]];
+export const shade = (l) => { let i = 1; while (i < SHADES.length - 1 && l > SHADES[i][0]) i++; const a = SHADES[i - 1], b = SHADES[i], u = Math.min(1, Math.max(0, (l - a[0]) / (b[0] - a[0]))); return [1, 2, 3].map((n) => a[n] + (b[n] - a[n]) * u); };
+export const babyBlue = (color, mat) => { const c = color.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace), l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11, [r, g, b] = shade(mat === 'lamp' ? Math.max(0.74, l) : l); return color.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); };
 
 export class Kit {
   constructor() { this.lists = {}; }

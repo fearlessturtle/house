@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Kit, rng } from './kit.js';
 import { curvedRoof, box4, ring } from './roof.js';
+import { makeTree } from './tree.js';
 import { me, projects } from './content.js';
 import { paint, picture, wash, lookIn, ice, FONT } from './paint.js';
 
@@ -129,8 +130,11 @@ export function makeOutside() {
   const rings = (NA, NR, at, tone) => { const p = [], c = [], uv = [], ix = []; for (let j = 0; j <= NR; j++) for (let i = 0; i <= NA; i++) { const a = (i / NA) * Math.PI * 2, q = at(a, j / NR); p.push(...q); uv.push(q[0], q[2]); c.push(...tone(a, j / NR, q[0], q[2])); if (i < NA && j < NR) { const n = j * (NA + 1) + i; ix.push(n, n + NA + 1, n + 1, n + 1, n + NA + 1, n + NA + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(ix); g.computeVertexNormals(); if (g.attributes.normal.getY(NA * 2) < 0) { ix.reverse(); g.setIndex(ix); g.computeVertexNormals(); } return g; };
   { const g = rings(380, 34, (a, t) => { const u = -0.03 + t ** 1.5 * 0.68, [x, z] = shore(a, 1 - u); return [x, deep(a, u), z]; }, (a, t, x, z) => { const u = -0.03 + t ** 1.5 * 0.68, q = 0.9 + noise(x * 0.8, z * 0.8) * 0.1; return [q * 0.93, q * 0.97, q, 1 - soft(0.16 + noise(x * 0.35, z * 0.35) * 0.16, 0.6, u)]; }), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: SNOW, vertexColors: true, transparent: true, roughness: 0.85, emissive: '#2a3c78', emissiveIntensity: 0.25 })); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }
 
+  // ── the New Year tree beside the tower, on the way to the ice ──
+  const tree = makeTree(7.2), twin = makeTree(7.2); tree.root.position.set(12.9, 0, 3.9); twin.root.position.copy(tree.root.position); scene.add(tree.root); touch(4, 7, 4, 12.9, 3.5, 3.9, 'tree', 'the New Year tree'); wash(scene, '#ffc98a', 8, 8, [12.9, 0.3, 3.9], [-H, 0], 0.28);
+
   // ── the house stands upside down under the ice, as its mirror ──
-  const built = k.build(), under = new THREE.Group(); scene.add(built, late); under.add(built.clone()); for (const m of late.children) if (m.renderOrder !== 3) under.add(m.clone()); under.scale.y = -1; under.traverse((m) => { m.castShadow = m.receiveShadow = false; }); scene.add(under);
+  const built = k.build(), under = new THREE.Group(); scene.add(built, late); under.add(built.clone()); for (const m of late.children) if (m.renderOrder !== 3) under.add(m.clone()); under.add(twin.root); under.scale.y = -1; under.traverse((m) => { m.castShadow = m.receiveShadow = false; }); scene.add(under);
   const gm = new THREE.Mesh(new THREE.CircleGeometry(1, 120), new THREE.MeshStandardMaterial({ color: '#080a18', roughness: 0.75 })); gm.rotation.x = -H; gm.scale.set(rx, rz, 1); gm.position.set(lx, 0.012, lz); gm.receiveShadow = true; scene.add(gm);
   // the ice goes on to every side and is lost in the dark
   const map = ice(); map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping; map.repeat.set(1 / 23, 1 / 23); const lake = new THREE.Mesh(rings(120, 40, (a, t) => { const [x, z] = shore(a, 0.97 + t ** 1.6 * 5.6); return [x, 0.005, z]; }, (a, t) => { const q = t ** 1.6 * 5.6; return [1, 1, 1, (1 - soft(0.2, 4.0, q)) ** 1.6]; }), new THREE.MeshStandardMaterial({ map, color: '#6aa0d6', vertexColors: true, roughness: 0.5, metalness: 0.05, transparent: true, opacity: 0.68, emissive: '#0c2f62', emissiveIntensity: 0.32 })); lake.receiveShadow = true; scene.add(lake);
@@ -151,10 +155,10 @@ export function makeOutside() {
   scene.add(new THREE.HemisphereLight('#8f9cff', '#2c2a78', 0.75)); const moon = new THREE.DirectionalLight('#a9b8ff', 0.95); moon.position.set(24, 30, 26); moon.target.position.set(4, 0, 0); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -24, right: 30, top: 24, bottom: -20, far: 90 }); moon.shadow.bias = -0.0006; moon.shadow.normalBias = 0.05; moon.shadow.radius = 5; scene.add(moon, moon.target);
   for (const [c, i, x, y, z, d] of [['#ff9f5f', 34, 2.4, 3.4, 8, 13], [CYAN, 34, -2, 4, 9, 15], ['#ff5fc8', 46, 0, 13, 9, 17], [VIOLET, 34, 13, 5, 2, 15], ['#ff6fae', 40, 0, 5.5, -10, 17], [CYAN, 34, -10, 6, -3, 16], ['#8fd0ff', 70, 20, 9, 14, 34], ['#9fb0ff', 60, -16, 9, -14, 34]]) { const l = new THREE.PointLight(c, i, d, 1.5); l.position.set(x, y, z); scene.add(l); }
 
-  const blocks = [[-5.5, -4.9, 5.5, 5], [5, -3.9, 11.2, 3.1], [11, -1.6, 12.2, 0.9], [-7.0, 3.6, -4.4, 6.0], [-7.3, -4, -5, 3.5], [-2.8, -7.4, 2.8, -4.4], [-4.2, 4.6, 0.3, 6.3], [2.8, -6, 4.8, -4.6], [-4.9, -5.8, -3, -4.6], [4.4, 5.9, 5.5, 6.9], [11, 7.4, 12.5, 9.2]];
+  const blocks = [[-5.5, -4.9, 5.5, 5], [5, -3.9, 11.2, 3.1], [11, -1.6, 12.2, 0.9], [-7.0, 3.6, -4.4, 6.0], [-7.3, -4, -5, 3.5], [-2.8, -7.4, 2.8, -4.4], [-4.2, 4.6, 0.3, 6.3], [2.8, -6, 4.8, -4.6], [-4.9, -5.8, -3, -4.6], [4.4, 5.9, 5.5, 6.9], [11, 7.4, 12.5, 9.2], [11.6, 2.6, 14.2, 5.2]];
   return {
-    scene, hits, blocks, cut, snow, clear: () => { born.fill(-1e4); tg.attributes.born.needsUpdate = true; },
+    scene, hits, blocks, cut, snow, party() { tree.party(); twin.party(); }, clear: () => { born.fill(-1e4); tg.attributes.born.needsUpdate = true; },
     bounds: [lx - rx, lz - rz, lx + rx, lz + rz], start: [3.4, 10.2], door: [2.4, 7.4], bench: { at: [12.9, 9.0], sit: [12.2, 0.42, 8.55], turn: 0.87, ice: [15.0, 11.2] },
-    update(t, dt) { time.value = t; for (const f of moving) f(t); for (const s of smoke) { const u = (t * 0.09 + s.userData.u) % 1; s.position.set(0.2 + Math.sin(u * 4 + s.userData.u * 9) * 0.4, E + 0.3 + u * 4.5, -3.9 - u); s.scale.setScalar(0.5 + u * 2.2); s.material.opacity = Math.sin(u * Math.PI) * 0.22; } },
+    update(t, dt) { time.value = t; for (const f of moving) f(t); tree.update(t, dt); twin.update(t, dt); for (const s of smoke) { const u = (t * 0.09 + s.userData.u) % 1; s.position.set(0.2 + Math.sin(u * 4 + s.userData.u * 9) * 0.4, E + 0.3 + u * 4.5, -3.9 - u); s.scale.setScalar(0.5 + u * 2.2); s.material.opacity = Math.sin(u * Math.PI) * 0.22; } },
   };
 }
