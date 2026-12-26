@@ -74,12 +74,12 @@ export function taperTube(points, r0, r1, seg = 14, sides = 8, power = 1) {
 
 // Everything built while `tone.map` is set gets its colours changed by it, and `tone.table` does the same for painted pictures.
 export const tone = { map: null, table: null };
-// The rooms are painted in six bright hues. A hue turns any colour into the tint of it that is as light.
-const HUES = { pink: [334, 1], peach: [20, 1], butter: [44, 1], mint: [162, 0.82], blue: [208, 1], lilac: [266, 0.92] }, NAMES = Object.keys(HUES), RAMP = [[0, 0.6, 0.24], [0.2, 0.75, 0.36], [0.42, 0.9, 0.48], [0.62, 0.95, 0.56], [0.8, 0.95, 0.63], [0.92, 0.9, 0.82], [1, 0.8, 0.95]];
-const light = (c) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11, tint = (name, l) => { let i = 1; while (i < RAMP.length - 1 && l > RAMP[i][0]) i++; const a = RAMP[i - 1], b = RAMP[i], u = Math.min(1, Math.max(0, (l - a[0]) / (b[0] - a[0]))), [h, s] = HUES[name]; return new THREE.Color().setHSL(h / 360, s * (a[1] + (b[1] - a[1]) * u), a[2] + (b[2] - a[2]) * u, THREE.SRGBColorSpace); };
-const tints = Object.fromEntries(NAMES.map((name) => [name, { map: (color, mat) => { const l = light(color.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace)); return color.copy(tint(name, mat === 'lamp' ? Math.max(0.8, l) : l)); }, table: Array.from({ length: 256 }, (_, i) => { const c = tint(name, i / 255).getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace); return [c.r * 255, c.g * 255, c.b * 255]; }) }]));
+// The rooms are painted in baby blue, cream, beige and coffee. A hue turns any colour into the tint of it that is as light.
+const HUES = { cream: [36, 0.55, 1.03], beige: [31, 0.46, 0.92], coffee: [24, 0.44, 0.62], blue: [210, 0.95, 1], sage: [120, 0.2, 0.8] }, MIX = ['blue', 'beige', 'coffee', 'cream', 'blue', 'coffee'], NAMES = Object.keys(HUES), RAMP = [[0, 0.7, 0.26], [0.2, 0.8, 0.4], [0.42, 0.9, 0.56], [0.62, 0.95, 0.7], [0.8, 1, 0.79], [0.92, 0.8, 0.89], [1, 0.6, 0.95]];
+const light = (c) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11, tint = (name, l) => { let i = 1; while (i < RAMP.length - 1 && l > RAMP[i][0]) i++; const a = RAMP[i - 1], b = RAMP[i], u = Math.min(1, Math.max(0, (l - a[0]) / (b[0] - a[0]))), [h, s, d] = HUES[name]; return new THREE.Color().setHSL(h / 360, s * (a[1] + (b[1] - a[1]) * u), Math.min(0.96, (a[2] + (b[2] - a[2]) * u) * d), THREE.SRGBColorSpace); };
+const tints = Object.fromEntries(NAMES.map((name) => [name, { map: (color, mat) => { const l = light(color.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace)); return color.copy(tint(name, mat === 'lamp' ? Math.max(0.94, l) : l)); }, table: Array.from({ length: 256 }, (_, i) => { const c = tint(name, i / 255).getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace); return [c.r * 255, c.g * 255, c.b * 255]; }) }]));
 let turn = 0; // 'mix' takes the next hue for every part
-export const hue = (name) => { const was = { ...tone }; if (name === 'mix') { tone.map = (c, m) => tints[NAMES[turn++ % 6]].map(c, m); tone.table = tints[NAMES[turn++ % 6]].table; } else Object.assign(tone, tints[name] ?? { map: null, table: null }); return () => Object.assign(tone, was); };
+export const hue = (name) => { const was = { ...tone }; if (name === 'mix') { tone.map = (c, m) => tints[MIX[turn++ % 6]].map(c, m); tone.table = tints[MIX[turn++ % 6]].table; } else Object.assign(tone, tints[name] ?? { map: null, table: null }); return () => Object.assign(tone, was); };
 export class Kit {
   constructor() { this.lists = {}; }
 

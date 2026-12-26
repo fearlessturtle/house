@@ -59,7 +59,7 @@ export function makeHero(night) {
   const mid = (i) => i + 0.5, side = (i) => (i < 0 ? -1 - i : i); // side() counts from the middle outwards
 
   const root = new THREE.Group();
-  const hips = joint(root, 0, 0.98, 0, [-9, -5, -8, 9, 3, 8], (i, j, k) => { // a pleated skirt with a line of light
+  const hips = joint(root, 0, 0.98, 0, [0, 0, 0, 0, 0, 0], () => null), skirt = joint(hips, 0, 0, 0, [-9, -5, -8, 9, 3, 8], (i, j, k) => { // a pleated skirt with a line of light
     const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k)) * 1.12), w = 3.6 + (2 - j) * 0.55; if (r > w || (j < 0 && r < w - 1.7)) return; if (j === 2) return WHITE; if (j === -5) return '!' + CYAN; return (side(i) + side(k)) % 3 ? '#ff9ed6' : '#ff78c4';
   });
   const chest = joint(hips, 0, 0.13, 0, [-5, 0, -4, 5, 10, 4], (i, j, k) => {
@@ -69,10 +69,13 @@ export function makeHero(night) {
   const wings = joint(chest, 0, 0, 0, [-14, 0, -6, 14, 10, -3], (i, j, k) => { const s = side(i), row = ['...000...', '..00000..', '.0000000.', '00000000.', '.00000...', '..000....', '...0.....'][8 - j]; if (k === -5 && s > 1 && s < 11 && row?.[s - 2] === '0') return s % 3 ? '~#ff8fd6' : '~#8fdcff'; });
   const head = joint(chest, 0, 0.56, 0, [-9, 0, -7, 9, 18, 7], (i, j, k) => {
     const s = side(i);
-    // headset: a band, two cups and cat ears
-    if (s === 7 && j > 3 && j < 9 && k > -3 && k < 3) return k === 0 && j === 6 ? '!' + CYAN : WHITE; if (s === 8 && j > 4 && j < 8 && k > -2 && k < 2) return '!' + CYAN; if (k === -1 || k === 0) { if ((s === 7 && j < 12 && j > 3) || (j === 13 && s < 6) || (j === 12 && s === 6)) return WHITE; const e = j - 13; if (e > 0 && e < 5 && s >= 2 + Math.floor(e / 2) && s <= 6 - Math.ceil(e / 2)) return k === 0 && s === 4 && e < 4 ? '!' + PINK : WHITE; }
     if (s > 6 || j > 12 || k < -6 || k > FACE) return; const edge = (s > 5) + (j > 11 || j < 1) + (k > FACE - 1 || k < -5); if (edge > 1 || (j === 0 && (s > 3 || k < -2))) return; const hair = HAIR[j > 9 ? 0 : (i * 7 + j * 3) % 5 ? 0 : 1];
     if (k === FACE) return j >= FRINGE[s] + 3 ? (j === 11 && s < 3 ? '#d9bcff' : hair) : s === 5 ? hair : SKIN; if (s > 4 || j > 9 || k < 1) return hair; return SKIN;
+  });
+  const headset = joint(head, 0, 0, 0, [-9, 0, -7, 9, 18, 7], (i, j, k) => {
+    const s = side(i);
+    // headset: a band, two cups and cat ears
+    if (s === 7 && j > 3 && j < 9 && k > -3 && k < 3) return k === 0 && j === 6 ? '!' + CYAN : WHITE; if (s === 8 && j > 4 && j < 8 && k > -2 && k < 2) return '!' + CYAN; if (k === -1 || k === 0) { if ((s === 7 && j < 12 && j > 3) || (j === 13 && s < 6) || (j === 12 && s === 6)) return WHITE; const e = j - 13; if (e > 0 && e < 5 && s >= 2 + Math.floor(e / 2) && s <= 6 - Math.ceil(e / 2)) return k === 0 && s === 4 && e < 4 ? '!' + PINK : WHITE; }
   });
   // the face is one flat layer of pixels, open or shut
   const EYES = { open: ['.AAA', '.WPA', '.WPP', '.PPP', '.QQ.'], shut: ['....', '....', '....', 'A..A', '.AA.'] }, INKS = { A: '#2a1140', W: '#ffffff', P: '#7a35e8', Q: '#ff86d8' };
@@ -94,22 +97,36 @@ export function makeHero(night) {
     return { up, low: joint(up, 0, -0.43, 0, [-2, -10, -2, 2, 0, 4], (i, j, k) => { if (j === -10) return '!' + PINK; if (j < -7) return SHOE; if (k > 1) return; return j < -4 ? WHITE : j === -4 ? '!' + CYAN : INK; }) };
   });
 
-  // ── winter clothes: a fluffy coat, a hat with cat ears, mittens and boots; and white figure skates ──
-  const fur = (i, j, k) => ((i * 31 + j * 57 + k * 91) & 3) !== 0, PLUSH = ['#f7a6cf', '#ffb9db', '#ef95c4'], SNOW = ['#fff7fb', '#f3e6f7', '#ffffff'], tuft = (set, i, j, k) => set[(((i * 13) ^ (j * 7) ^ (k * 29)) >>> 0) % 3];
+  // ── winter clothes, all baby blue and white: a plush jacket that is open over a dress with a fur hem, a long scarf, earmuffs, mittens,
+  // net tights, leg warmers and white figure skates. Small things (bows, pompoms, wool) are built from cubes of half the size. ──
+  const fur = (i, j, k) => ((i * 31 + j * 57 + k * 91) & 3) !== 0, tuft = (set, i, j, k) => set[(((i * 13) ^ (j * 7) ^ (k * 29)) >>> 0) % 3], PLUSH = ['#86b0e6', '#96bfef', '#78a3db'], SNOW = ['#f6f1f6', '#ebe4ee', '#fdfafd'], BLUSH = ['#fbe0e4', '#f4d0d8', '#fdebee'], DRESS = ['#6aabea', '#78b5f0', '#5f9fe2'], SATIN = '#d6ecff', MITT = ['#fffaf0', '#fff4e6', '#f7ecde'];
+  const fine = (parent, box, paint, wide = 1) => { const g = joint(parent, 0, 0, 0, box, paint); g.scale.set(0.5 * wide, 0.5, 0.5 * wide); return g; }, round = (i, k) => Math.max(Math.abs(mid(i)), Math.abs(mid(k)));
+  // a bow at [x, y, z] with two ribbons, and a pompom at the end of each: [x, y, z, radius]
+  const pompom = (list, i, j, k) => list.some(([x, y, z, r]) => Math.hypot(mid(i) - x, mid(j) - y, mid(k) - z) < r + (fur(i, j, k) ? 0.35 : -0.1)), bow = ([x, y, z], long, i, j, k) => { const a = Math.abs(mid(i) - x), b = mid(j) - y; if (k !== z && !(k === z + 1 && a < 1 && Math.abs(b) < 1)) return false; return (a < 4 && Math.abs(b) < 0.7 + a * 0.55) || (b < 0 && b > -long && a > 0.6 && a < 1.8); };
+  const NECK = [[-9, 14, 11], [9, 14, 11]], HEM = [[-7, -4, 15], [7, -4, 15]], front = [[-10, 5.5, 12.5, 1.9], [-8, 2.5, 13, 1.9], [8, 5.5, 12.5, 1.9], [10, 2.5, 13, 1.9], [-3.4, 6, 8.6, 1.7], [-0.6, 5, 8.8, 1.7]], round12 = Array.from({ length: 14 }, (_, n) => { const a = (n / 14) * Math.PI * 2 + 0.22, x = Math.sin(a), z = Math.cos(a), r = 17 / Math.max(Math.abs(x), Math.abs(z) * 1.12); return [x * r, -9.6, z * r, 1.7]; });
   const winter = [
-    joint(chest, 0, 0, 0, [-7, -1, -6, 7, 11, 6], (i, j, k) => { const s = side(i), r = Math.max(mid(s), Math.abs(k + 0.5) + 0.6); if (j > 7) return r < 5.6 && r > 2 && (r < 4.6 || fur(i, j, k)) ? tuft(SNOW, i, j, k) : undefined; if (r > 6 || (r > 5 && !fur(i, j, k))) return; if (k > 3 && s === 0) return tuft(SNOW, i, j, k); if (k > 4 && s === 1 && j % 3 === 1) return INK; return tuft(PLUSH, i, j, k); }),
-    joint(hips, 0, 0, 0, [-10, -6, -9, 10, 4, 9], (i, j, k) => { const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k)) * 1.12), w = 5.2 + (2 - j) * 0.45; if (r > w + 0.8 || r < w - 1.8 || (r > w && !fur(i, j, k))) return; return tuft(j < -3 ? SNOW : Math.abs(k) < 2 && 0 ? SNOW : PLUSH, i, j, k); }),
-    joint(head, 0, 0, 0, [-10, 1, -9, 10, 20, 8], (i, j, k) => {
-      const s = side(i); if (s > 6 && s < 10 && j > 2 && j < 10 && k > -4 && k < 4) return Math.hypot(j - 6, k + 0.5) < 3.4 && (s < 9 || fur(i, j, k)) ? tuft(SNOW, i, j, k) : undefined; const r = Math.max(mid(s) / 7.6, Math.abs(k + 0.5) / 7.4);
-      if (j === 10 || j === 11) return r < 1.06 && r > 0.8 && (r < 0.97 || fur(i, j, k)) ? tuft(SNOW, i, j, k) : undefined; if (j > 11 && j < 15) return r < 1 - (j - 12) * 0.16 ? tuft(PLUSH, i, j, k) : undefined; const e = j - 14; if (e > 0 && e < 5 && k > -3 && k < 1 && s >= 2 + Math.floor(e / 2) && s <= 7 - Math.ceil(e / 2)) return k === 0 && s > 2 && s < 6 && e < 4 ? '#ff6fc0' : tuft(PLUSH, i, j, k); }),
-    ...arms.flatMap(({ up, low }) => [joint(up, 0, 0, 0, [-4, -6, -4, 4, 4, 4], (i, j, k) => { const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k))); return r < 3 || (r < 3.6 && fur(i, j, k) && j < 3) ? tuft(PLUSH, i, j, k) : undefined; }), joint(low, 0, 0, 0, [-4, -8, -4, 4, 1, 4], (i, j, k) => { const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k))); if (j < -4) return r < 2.6 ? tuft(['#8fd8f2', '#a9e4f7', '#7fcdec'], i, j, k) : undefined; if (j < -2) return r < 3.6 ? tuft(SNOW, i, j, k) : undefined; return r < 3 ? tuft(PLUSH, i, j, k) : undefined; })]),
+    // the jacket: short, open in the middle, with a thick collar of fur
+    joint(chest, 0, 0, 0, [-8, 0, -7, 8, 12, 7], (i, j, k) => { const s = side(i), r = Math.max(mid(s), Math.abs(k + 0.5) + 0.6), gap = k > 0 && s < (j > 7 ? 3 : 2); if (gap) return; if (j > 7) return r < 6.8 && r > 3 && (j < 10 || r > 4) && (r < 5.6 || fur(i, j, k)) ? tuft(BLUSH, i, j, k) : undefined; if (r > 6 || r < 3.6 || (r > 5.6 && !fur(i, j, k))) return; if (k > 3 && s === 2) return '#dfe9f5'; return tuft(PLUSH, i, j, k); }),
+    // the dress
+    (() => { const g = joint(chest, 0, 0, 0, [-4, 0, -3, 4, 8, 3], (i, j, k) => (j === 7 ? (fur(i, j, k) ? '#ffffff' : '#fdeef3') : tuft(DRESS, i, j, k))); g.scale.set(1.07, 1, 1.09); return g; })(),
+    joint(hips, 0, 0, 0, [-11, -5, -10, 11, 4, 10], (i, j, k) => { const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k)) * 1.12), low = j < -1, w = 4.7 + (2 - j) * 0.45 + (low ? 0.7 : 0); if (j < -3) return r < w + (fur(i, j, k) ? 1 : 0) && r > w - 2.2 ? tuft(SNOW, i, j, k) : undefined; if (r > w || r < w - 1.9) return; if (j === -1) return (i + k) & 1 ? '#ffffff' : '#dcecfb'; return (side(i) + side(k)) % 3 ? tuft(DRESS, i, j, k) : '#5490d2'; }),
+    fine(hips, [-22, -17, -20, 22, 0, 20], (i, j, k) => (HEM.some((b) => bow(b, 3, i, j, k)) ? SATIN : pompom(round12, i, j, k) ? '#ffffff' : undefined)),
+    // the scarf goes round her neck and hangs down on one side; and the bows of the jacket and the dress
+    fine(chest, [-12, -18, -10, 13, 22, 17], (i, j, k) => {
+      if (j > 14 && j < 20) { const r = Math.max(Math.abs(mid(i)) * 0.95, Math.abs(k + 0.5)); if (r > 4.6 && r < 7.4) return (i + k + 40) % 3 ? '#4f86c8' : '#4176b8'; }
+      const out = 11 + Math.floor(Math.max(0, 2 - j) / 4.5) + (j > 12 ? Math.floor((12 - j) / 1.6) : 0); if (i > 0 && i < 7 && j < 17 && j > -14 && (k === out || k === out + 1)) return j < -9 ? (i % 2 ? '#4f86c8' : undefined) : i % 2 ? '#4f86c8' : j % 2 ? '#4176b8' : '#487ec0';
+      if (NECK.some((b) => bow(b, 9, i, j, k)) || bow([-2, 12, 7], 6, i, j, k)) return SATIN; if (pompom(front, i, j, k)) return '#ffffff'; }),
+    // earmuffs
+    joint(head, 0, 0, 0, [-12, 1, -5, 12, 16, 5], (i, j, k) => { const s = side(i), d = Math.hypot((mid(s) - 8.4) * 1.25, mid(j) - 6.2, k + 0.5); if (s > 5 && d < 3.7 + (fur(i, j, k) ? 0.4 : -0.2)) return tuft(SNOW, i, j, k); if (k < -2 || k > 1) return; if ((j > 8 && j < 13 && s === 7) || (j === 13 && s > 4 && s < 8) || (j === 14 && s < 6)) return tuft(SNOW, i, j, k); }),
+    ...arms.flatMap(({ up, low }) => [joint(up, 0, 0, 0, [-4, -6, -4, 4, 4, 4], (i, j, k) => { const r = round(i, k); return r < 3 || (r < 3.6 && fur(i, j, k) && j < 3) ? tuft(PLUSH, i, j, k) : undefined; }), joint(low, 0, 0, 0, [-5, -9, -5, 5, 1, 5], (i, j, k) => { const r = round(i, k); if (j < -4) return r < 2.6 && !(j === -9 && r > 2) ? tuft(MITT, i, j, k) : undefined; if (j < -1) return r < 3.6 || (r < 4.6 && fur(i, j, k) && j === -3) ? tuft(BLUSH, i, j, k) : undefined; return r < 3 ? tuft(PLUSH, i, j, k) : undefined; })]),
+    // tights with a net of white thread, and leg warmers of wool
+    ...legs.flatMap(({ up, low }) => { const net = (i, j, k) => { const a = i + k + 40; return (a + j + 80) % 6 === 0 || (a - j + 80) % 6 === 0 ? '#fff4f2' : '#e79aa4'; }; return [fine(up, [-4, -16, -4, 4, 0, 4], net, 1.08), fine(low, [-4, -16, -4, 4, 3, 4], net, 1.06), fine(low, [-7, -13, -7, 7, -4, 7], (i, j, k) => { const r = round(i, k); if (j > -7) return r < 5.7 ? (i + k) & 1 ? '#fff8ec' : '#f4eadb' : undefined; return r < (((j % 3) + 3) % 3 ? 6 : 5.1) ? ((i * 3 + j) & 3 ? '#97c1e8' : '#c6def2') : undefined; })]; }),
   ];
-  const cover = (g, y0, y1, paint) => { const m = joint(g, 0, 0, 0, [-3, y0, -3, 3, y1, 5], paint); return m; };
-  const boots = legs.map(({ low }) => cover(low, -11, 1, (i, j, k) => { const s = side(i); if (j === -11) return s < 3 && k > -3 && k < 5 ? '#7a4f8f' : undefined; if (j < -7) return s < 3 ? tuft(['#e58fbd', '#f0a3cb', '#dd82b3'], i, j, k) : undefined; if (k > 2) return; return j > -4 ? (j < -1 && fur(i, j, k) ? tuft(SNOW, i, j, k) : undefined) : tuft(['#e58fbd', '#f0a3cb', '#dd82b3'], i, j, k); }));
-  const tights = legs.map(({ up, low }) => { const c = (g, y0) => { const m = joint(g, 0, 0, 0, [-2, y0, -2, 2, 0, 2], () => '#4a3a7c'); m.scale.set(1.07, 1.005, 1.07); return m; }; return [c(up, -8), c(low, -8)]; }).flat();
-  const skates = legs.map(({ low }) => { const g = cover(low, -10, 0, (i, j, k) => { const s = side(i); if (j < -7) return s < 3 && k < 5 && k > -3 ? (j === -10 ? '#7a4f8f' : k === 4 && j === -8 ? undefined : '#ffffff') : undefined; if (k > 2 || j > -3) return; return k === 2 && s === 0 ? '#ff8fd0' : j === -3 ? '#ffd3ea' : '#ffffff'; }), metal = new THREE.MeshBasicMaterial({ color: '#e2f7ff' }); for (const [w, h, d, y, z] of [[0.022, 0.05, 0.47, -0.655, 0.07], [0.028, 0.08, 0.05, -0.6, -0.08], [0.028, 0.08, 0.05, -0.6, 0.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), metal); m.position.set(0, y, z); g.add(m); } return g; });
+  const cover = (g, y0, y1, paint) => joint(g, 0, 0, 0, [-3, y0, -3, 3, y1, 5], paint);
+  const boots = legs.map(({ low }) => cover(low, -11, -5, (i, j, k) => { if (j === -11) return k < 5 ? '#d9c3ae' : undefined; if (j < -7) return tuft(MITT, i, j, k); return k > 2 ? undefined : tuft(SNOW, i, j, k); }));
+  const skates = legs.map(({ low }) => { const g = cover(low, -10, -5, (i, j, k) => { const s = side(i); if (j < -7) return j === -10 ? '#7a5648' : k === 4 && j === -8 ? undefined : k > 1 && k < 4 && j === -8 && s === 0 ? '#dfe3ea' : '#ffffff'; if (k > 2) return; return k === 2 && s === 0 && j % 2 ? '#cfd6e2' : '#ffffff'; }), metal = new THREE.MeshBasicMaterial({ color: '#e2f7ff' }); for (const [w, h, d, y, z] of [[0.022, 0.05, 0.47, -0.655, 0.07], [0.028, 0.08, 0.05, -0.6, -0.08], [0.028, 0.08, 0.05, -0.6, 0.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), metal); m.position.set(0, y, z); g.add(m); } return g; });
   const hand = new THREE.Group(); hand.position.set(0, 0.16, 0.46); chest.add(hand); // what she carries in front of her
-  const wear = { winter: false, skates: false }, dress = () => { for (const m of [...winter, ...tights]) m.visible = wear.winter; for (const m of boots) m.visible = wear.winter && !wear.skates; for (const m of skates) m.visible = wear.skates; wings.visible = !wear.winter; }; dress();
+  const wear = { winter: false, skates: false }, dress = () => { for (const m of winter) m.visible = wear.winter; for (const m of boots) m.visible = wear.winter && !wear.skates; for (const m of skates) m.visible = wear.skates; wings.visible = headset.visible = skirt.visible = !wear.winter; }; dress();
 
   root.scale.setScalar(1.18); let phase = 0, blink = 2, spinning = 0; const now = {}, sway = { x: 0, z: 0, vx: 0, vz: 0 }, last = new THREE.Vector3(), w = new THREE.Vector3(), inv = new THREE.Quaternion();
   // Poses. l and r are her two sides (her weight is on the leg that stays down). Legs: ll swing (+ is back), lz out, lk knee. Arms: la swing (- is up), lo out, le elbow.
