@@ -88,6 +88,26 @@ export const projects = [
     images: [],
     links: [{ label: 'See the code', url: 'https://github.com/haxala1r/se302' }],
   },
+  {
+    id: 'conscious-machine',
+    app: SITE + '/player-piano/',
+    title: 'The Conscious Machine',
+    kind: 'Interdisciplinary research and creative technology',
+    color: '#5b1220',
+    summary: 'Can a machine dream? A clockwork girl plays the piano in the dark.',
+    text: [
+      'An interactive piece about artificial intelligence, consciousness and music. Listen to her, ask her something, or sit down and play yourself.',
+      'It asks whether a machine can ever feel what it does, or only behave as if it did. It is a question, not an answer.',
+    ],
+    points: [
+      'Reads theories of mind side by side, the disputed ones too, and lists its sources.',
+      'Punch your name into a paper roll and hear how it sounds.',
+      'In English and Turkish.',
+    ],
+    tech: ['JavaScript', 'three.js', 'Blender', 'Web Audio', 'MIDI'],
+    images: [{ src: SITE + '/images/conscious-machine.webp', alt: 'A clockwork girl in a white lace gown plays an old piano by candlelight' }],
+    links: [{ label: 'See the code', url: 'https://github.com/fearlessturtle/player-piano' }],
+  },
 ];
 
 // The songs of the music player. They play in YouTube's own player,

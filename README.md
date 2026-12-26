@@ -6,7 +6,7 @@ A house with curved roofs on a small island of snow, in the middle of a dark fro
 
 Install [Node.js](https://nodejs.org), then double click `start.bat`. On a Mac or Linux run `node serve.mjs`. The site opens in the browser.
 
-NeuroScope, Sports Manager, Exam Scheduler, their pictures, the CV, the books and the study come from <https://fearlessturtle.github.io>, so they need an internet connection.
+NeuroScope, Sports Manager, Exam Scheduler, The Conscious Machine, their pictures, the CV, the books and the study come from <https://fearlessturtle.github.io>, so they need an internet connection.
 
 ## Controls
 
