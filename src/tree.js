@@ -4,13 +4,13 @@ import { Kit, rng, mats, tone } from './kit.js';
 
 const LOOKS = {
   night: { needles: ['#1f8f78', '#2ba58a', '#17705f', '#3cc0a0'], snow: 0.16, balls: ['#ff4fb8', '#ffd36a', '#8f6bff', '#35e6ff'], lights: ['#ffd98a', '#ff7fd0', '#7ce9ff'], chain: '#ffc47a', star: '#ffe08a', gifts: [['#ff4fb8', '#fff0c0'], ['#7c55c8', '#7ce9ff'], ['#2ba6a4', '#ffd36a'], ['#ff9a5a', '#fff']] },
-  blue: { needles: ['#8fc9ee', '#a9d8f7', '#6fb1de', '#c6e8fb'], snow: 0.42, balls: ['#e8f8ff', '#4f98cf', '#bfe6ff', '#86c6f0'], lights: ['#ffffff', '#a8e4ff', '#d8f5ff'], chain: '#c8f0ff', star: '#f4fdff', gifts: [['#6fb4e3', '#f2fbff'], ['#cfeafc', '#4f98cf'], ['#3d84bd', '#d8f3ff'], ['#a9d8f7', '#fff']] },
+pastel: { needles: ['#a9dcc6', '#bfe8d6', '#93cdb5', '#d3f2e4'], snow: 0.34, balls: ['#ffb9d8', '#cdb8f5', '#ffd9b0', '#aed8f8'], lights: ['#fff2cf', '#ffd0e8', '#d8ecff'], chain: '#ffe3ef', star: '#fff0b8', gifts: [['#ffbfdc', '#fff6fb'], ['#cbb9f3', '#ffe6c4'], ['#a9dcc6', '#fff6fb'], ['#afd6f7', '#ffd0e4']] },
 };
 
 export function makeTree(h = 5, look = 'night') {
   const root = new THREE.Group(), L = LOOKS[look], k = new Kit(), r = rng(8), R = h * 0.3, LAYERS = 8, was = tone.map; tone.map = null;
   const wide = (u) => R * (1 - u) ** 0.86 + 0.05; // the radius at the height u, from 0 to 1
-  k.cyl(h * 0.03, h * 0.04, h * 0.2, look === 'blue' ? '#5fa3d4' : '#5a3550', 0, 0, 0, { seg: 12 }); k.cyl(h * 0.09, h * 0.075, h * 0.09, L.balls[1], 0, 0, 0, { seg: 26, mat: 'gloss' }); k.add(new THREE.ConeGeometry(R * 0.72, h * 0.78, 20), L.needles[2], { p: [0, h * 0.54, 0], mat: 'matte' });
+  k.cyl(h * 0.03, h * 0.04, h * 0.2, look === 'pastel' ? '#d9b8a4' : '#5a3550', 0, 0, 0, { seg: 12 }); k.cyl(h * 0.09, h * 0.075, h * 0.09, L.balls[1], 0, 0, 0, { seg: 26, mat: 'gloss' }); k.add(new THREE.ConeGeometry(R * 0.72, h * 0.78, 20), L.needles[2], { p: [0, h * 0.54, 0], mat: 'matte' });
   // every tuft is a thin cone that points outward and a little down
   const per = [70, 62, 54, 46, 38, 30, 21, 12], N = per.reduce((a, b) => a + b, 0) * 3, tufts = new THREE.InstancedMesh(new THREE.ConeGeometry(0.5, 1, 5).rotateX(Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshStandardMaterial({ roughness: 0.7 }), N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(), white = new THREE.Color('#f4faff'); let n = 0;
   for (let l = 0; l < LAYERS; l++) for (let d = 0; d < 3; d++) for (let i = 0; i < per[l]; i++) { const u = (l + d * 0.3) / LAYERS, a = ((i + d * 0.33 + r() * 0.5) / per[l]) * Math.PI * 2, out = wide(u) * (1.08 - d * 0.13), len = out * 0.62 + h * 0.03; p.set(Math.sin(a) * (out - len * 0.8), h * (0.17 + u * 0.8) + h * 0.03, Math.cos(a) * (out - len * 0.8)); q.setFromEuler(e.set(0.42 + r() * 0.22 - u * 0.1, a, 0)); s.set(h * 0.034, h * 0.02, len); tufts.setMatrixAt(n, m.compose(p, q, s)); tufts.setColorAt(n++, c.set(L.needles[Math.floor(r() * 4)]).lerp(white, r() < L.snow ? 0.6 + r() * 0.35 : 0)); }

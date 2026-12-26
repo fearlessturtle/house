@@ -2,7 +2,7 @@
 // `low` and `high` are the corners of its lower and upper edge as [x, z], seen from above against the clock.
 import * as THREE from 'three';
 
-export function curvedRoof(k, low, high, y, h, { color = '#2f9c98', dark = '#17555f', rib = '#48c2b8', trim = '#d9a35e', lift = 0.8, gap = 0.42, glow } = {}) {
+export function curvedRoof(k, low, high, y, h, { color = '#2f5a50', dark = '#15302c', rib = '#4f8c7a', trim = '#f0b040', lift = 0.8, gap = 0.42, glow } = {}) {
   const n = low.length, NU = 14, NV = 7, rise = (u, v) => y + h * v ** 1.55 + lift * Math.abs(u) ** 3.2 * (1 - v) ** 2, mix = (a, b, t) => a + (b - a) * t;
   const at = (i, u, v, up = 0) => { const a = low[i], b = low[(i + 1) % n], c = high[i], d = high[(i + 1) % n], s = (u + 1) / 2; return [mix(mix(a[0], b[0], s), mix(c[0], d[0], s), v), rise(u, v) + up, mix(mix(a[1], b[1], s), mix(c[1], d[1], s), v)]; };
   const shell = (up, flip) => { const p = []; for (let i = 0; i < n; i++) for (let a = 0; a < NU; a++) for (let b = 0; b < NV; b++) { const u0 = (a / NU) * 2 - 1, u1 = ((a + 1) / NU) * 2 - 1, v0 = b / NV, v1 = (b + 1) / NV, q = [at(i, u0, v0, up), at(i, u1, v0, up), at(i, u1, v1, up), at(i, u0, v1, up)]; for (const j of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) p.push(...q[j]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
