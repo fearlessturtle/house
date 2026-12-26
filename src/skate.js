@@ -27,15 +27,18 @@ function memoriam() {
   go(0.6, 'hug', 2.4, 0, { name: '' }); face(false, 0.5, 'reach', 3); go(1.4, 'skate', 5.8); face(true); go(1.6, 'back', 6.6, 0, { curve: 0.6 });
   // 3Lz+3T
   jump('Triple Lutz', 3, { pick: true, next: true }); jump(null, 3, { pick: true }); list.at(-1).name = '+ triple toe loop'; go(0.8, 'reach', 5, 0, { curve: 0.8 });
-  // StSq: turns to both sides over the whole ice, with her arms and her back in every one of them
-  face(false, 0.5); go(0.5, 'sway', 4.4, 0, { name: 'Step sequence', curve: 1.2 }); go(1.5, 'twizzle', 4.4, 3 * T, { even: true, curve: 0 }); go(0.5, 'swayR', 4.2, 0, { curve: -1.2 }); go(1.2, 'twizzle', 4.4, -2 * T, { even: true, curve: 0 }); go(0.5, 'lunge', 4.2, 0, { curve: 1 });
-  for (const s of [1, -1, 1]) { go(0.42, s > 0 ? 'sway' : 'swayR', 4.6, 0, { curve: s * 1.6, name: '' }); go(0.34, 'back', 4.8, s * PI, { curve: s * 1.2 }); go(0.4, s > 0 ? 'reach' : 'reachR', 4.6, 0, { curve: -s * 1.5 }); go(0.36, 'skate', 4.8, s * PI, { curve: -s }); }
-  go(0.3, 'prep', 4.4); go(0.42, 'fly', 4.4, PI, { up: 0.45, even: true }); go(0.4, 'land', 4.2, 0, { land: true }); face(false, 0.4, 'sway', 4.2); go(0.9, 'kneel', 3.2, 0, { curve: 0.7 }); go(0.6, 'reach', 3.4); go(1.0, 'twizzle', 4.2, 2 * T, { even: true, curve: 0 }); go(0.5, 'hug', 3.8, 0, { curve: 1.2 }); go(1.3, 'eagle', 5, PI / 2, { curve: 0.5 }); face(false, 0.35); go(1.0, 'bauer', 5, 0, { curve: -0.7 }); go(0.6, 'lunge', 4);
-  go(2.4, 'camel', 4.6, 0, { name: 'Spiral', curve: 0.5 }); go(0.6, 'skate', 3.4, 0, { name: '' }); go(0.4, 'prep', 1.8, 0.5);
+  // StSq: turns to both sides, once round the whole island and out over the lake, with her arms and her back in every one of them
+  face(false, 0.5); go(0.5, 'sway', 6, 0, { name: 'Step sequence', curve: 1.2 }); go(1.5, 'twizzle', 6, 3 * T, { even: true, curve: 0 }); go(0.5, 'swayR', 6, 0, { curve: -1.2 }); go(1.2, 'twizzle', 6, -2 * T, { even: true, curve: 0 }); go(0.5, 'lunge', 6, 0, { curve: 1 });
+  const lobes = (sides, v) => { for (const s of sides) { go(0.42, s > 0 ? 'sway' : 'swayR', v, 0, { curve: s * 1.6, name: '' }); go(0.34, 'back', v, s * PI, { curve: s * 1.2 }); go(0.4, s > 0 ? 'reach' : 'reachR', v, 0, { curve: -s * 1.5 }); go(0.36, 'skate', v, s * PI, { curve: -s }); } }, hop = () => { go(0.3, 'prep', 6); go(0.42, 'fly', 6, PI, { up: 0.45, even: true }); go(0.4, 'land', 5.8, 0, { land: true }); };
+  lobes([1, -1, 1], 6.4); go(1.2, 'skate', 7.4); hop(); face(false, 0.4, 'sway', 6); go(0.9, 'kneel', 5.4, 0, { curve: 0.7 }); go(0.6, 'reach', 5.6); go(1.0, 'twizzle', 6, 2 * T, { even: true, curve: 0 }); go(0.5, 'hug', 5.8, 0, { curve: 1.2 }); go(1.5, 'eagle', 6.8, PI / 2, { curve: 0.5 }); face(false, 0.35);
+  go(1.1, 'skate', 7.4); lobes([-1, 1, -1, 1], 6.6); go(1.3, 'bauer', 6.8, 0, { curve: -0.7 }); go(0.6, 'lunge', 6); face(true, 0.4); go(1.2, 'back', 7.2, 0, { curve: 0.8 }); go(0.5, 'reachR', 6.6, 0, { curve: -1 }); face(false, 0.4); go(1.1, 'twizzle', 6.2, -2 * T, { even: true, curve: 0 }); go(0.5, 'swayR', 6.2, 0, { curve: 1.2 }); hop(); face(false, 0.4);
+  go(1.1, 'skate', 7.4); lobes([1, -1], 6.6); go(1.2, 'eagle', 6.8, -PI / 2, { curve: -0.5 }); face(false, 0.35); go(0.8, 'kneel', 5.6, 0, { curve: -0.7 }); go(0.6, 'lunge', 5.4, 0, { curve: 0.8 });
+  go(2.6, 'camel', 5.6, 0, { name: 'Spiral', curve: 0.5 }); go(0.6, 'skate', 3.4, 0, { name: '' }); go(0.4, 'prep', 1.8, 0.5);
   // FCSp
   go(0.55, 'fly', 0.8, 5, { up: 0.75, even: true, leap: true, name: 'Flying camel spin' }); spin(undefined, [['camel', 3.4, 9.5], ['spin', 0.7, 12]]); leave(); go(0.6, 'sway', 2.2, 0, { name: '' }); go(0.5, 'swayR', 1.6); go(0.4, 'prep', 0.8, 0.4);
   // LSp, and she holds herself again
-  spin('Layback spin', [['layback', 3.4, 11], ['biellmann', 2.8, 13]]); go(0.7, 'spin', 0.05, Math.ceil(a / T) * T - a, { name: '' }); go(1.1, 'reach', 0.05, 0, { name: 'In Memoriam' }); go(2.8, 'hug', 0.03); go(1.8, 'bow', 0.05, 0, { name: 'Thank you!' }); return list;
+  spin('Layback spin', [['layback', 3.4, 11], ['biellmann', 2.8, 13]]); go(0.7, 'spin', 0.05, Math.ceil(a / T) * T - a, { name: '' }); go(1.1, 'reach', 0.05, 0, { name: 'In Memoriam' }); go(2.8, 'hug', 0.03); go(1.8, 'bow', 0.05, 0, { name: 'Thank you!' });
+  const from = list.findIndex((p) => p.name === 'Step sequence'), to = list.findIndex((p) => p.name === 'Spiral'); list.forEach((p, n) => { p.wide = n >= from && n <= to; }); return list;
 }
 
 function phases(id, quick) {
@@ -49,19 +52,22 @@ function phases(id, quick) {
 }
 
 export function makeSkater(P, on) { // on: name(text), dust(n), sound(kind)
-  let list = null, i = 0, t = 0, dir = 0, speed = 0, mid = [0, 0], kind = null; const R = 11.5;
-  // the figures stay in a circle of clear ice near her, away from the island and from the dark
-  const clearIce = () => { const a = Math.atan2((P.z - ISLE.z) / ISLE.rz, (P.x - ISLE.x) / ISLE.rx), room = R / ISLE.rz; return shore(a, Math.min(ISLE.reach - room, Math.max(1.06 + room, fromIsle(P.x, P.z)))); };
+  let list = null, i = 0, t = 0, dir = 0, speed = 0, kind = null, way = 1, phase = 0, base = 1.5, swing = 0; const angle = () => Math.atan2((P.z - ISLE.z) / ISLE.rz, (P.x - ISLE.x) / ISLE.rx);
+  // Her way over the lake goes round the island in long waves: in to the shore, then far out on the ice. A step sequence uses all of the ice.
+  function steer(p, dt) {
+    const program = kind === 'program' || kind === 'memoriam', [b, w, waves] = p.wide ? [1.95, 0.8, 3.5] : program ? [1.6, 0.35, 2] : [Math.min(2.4, Math.max(1.35, base)), 0.12, 2], q = 1 - Math.exp(-dt * 0.8); base += (b - base) * q; swing += (w - swing) * q;
+    const a = angle(), ahead = 5 / (14 * fromIsle(P.x, P.z)), [x, z] = shore(a + way * ahead, base + swing * Math.sin(phase + ahead * waves)), want = Math.atan2(x - P.x, z - P.z) + (p.curve ?? 0) * 0.4;
+    dir += Math.max(-2, Math.min(2, near(dir, want) * 2.8)) * dt; return () => { phase += Math.abs(near(a, angle())) * waves; };
+  }
   return {
-    get busy() { return !!list; }, get program() { return kind === 'program' || kind === 'memoriam' ? kind : null; }, get dir() { return dir; },
-    start(id) { if (list) return; const all = id === 'memoriam' ? memoriam() : id === 'program' ? PROGRAM.flatMap((q, n) => phases(q, n > 0)) : phases(id); if (id === 'program') all.push({ d: 0.6, pose: 'skate', v: 1, off: [0, 0], name: '' }, { d: 1.8, pose: 'bow', v: 0.1, off: [0, 0], name: 'Thank you!' }); list = all; kind = id; mid = clearIce(); i = 0; t = 0; speed = Math.hypot(P.vx, P.vz); dir = speed > 0.6 ? Math.atan2(P.vx, P.vz) : P.h; this.begin(); },
+    get busy() { return !!list; }, get program() { return kind === 'program' || kind === 'memoriam' ? kind : null; }, get dir() { return dir; }, get wide() { return !!list?.[i].wide; },
+    start(id) { if (list) return; const all = id === 'memoriam' ? memoriam() : id === 'program' ? PROGRAM.flatMap((q, n) => phases(q, n > 0)) : phases(id); if (id === 'program') all.push({ d: 0.6, pose: 'skate', v: 1, off: [0, 0], name: '' }, { d: 1.8, pose: 'bow', v: 0.1, off: [0, 0], name: 'Thank you!' }); list = all; kind = id; i = 0; t = 0; speed = Math.hypot(P.vx, P.vz); dir = speed > 0.6 ? Math.atan2(P.vx, P.vz) : P.h; const a = angle(), [x, z] = shore(a + 0.05, fromIsle(P.x, P.z)); way = (x - P.x) * Math.sin(dir) + (z - P.z) * Math.cos(dir) < 0 ? -1 : 1; base = fromIsle(P.x, P.z); swing = 0; phase = 0; this.begin(); },
     begin() { const p = list[i]; if (p.name !== undefined && p.name !== null) on.name(p.name); if (p.leap) { on.dust(18); on.sound('leap'); } if (p.land) { on.dust(24); on.sound('land'); } if (p.turning) on.sound('spin'); },
     stop() { if (list) { list = null; kind = null; P.y = 0; on.name(''); } },
     step(dt) {
       const p = list[i]; t += dt; const u = Math.min(1, t / p.d), e = p.even ? u : u * u * (3 - 2 * u), inPlace = p.turning; speed += (p.v - speed) * (1 - Math.exp(-dt * (p.v < 1.5 ? 6 : 3.2)));
-      // she looks ahead and curves back before the edge
-      const look = 3.4, nx = (P.x + Math.sin(dir) * look - mid[0]) / R, nz = (P.z + Math.cos(dir) * look - mid[1]) / R, m = Math.hypot(nx, nz); if (!inPlace) { const want = Math.atan2(mid[0] - P.x, mid[1] - P.z), turn = near(dir, want); dir += (m > 0.6 ? Math.sign(turn) * Math.min(Math.abs(turn) * 3, 1 + (m - 0.6) * 5) : p.curve ?? 0.28) * dt; }
-      P.vx = Math.sin(dir) * speed; P.vz = Math.cos(dir) * speed; P.x += P.vx * dt; P.z += P.vz * dt; const m1 = fromIsle(P.x, P.z), q = Math.min(ISLE.reach, Math.max(1.05, m1)); if (q !== m1) { P.x = ISLE.x + ((P.x - ISLE.x) * q) / m1; P.z = ISLE.z + ((P.z - ISLE.z) * q) / m1; }
+      const moved = inPlace ? null : steer(p, dt);
+      P.vx = Math.sin(dir) * speed; P.vz = Math.cos(dir) * speed; P.x += P.vx * dt; P.z += P.vz * dt; const m1 = fromIsle(P.x, P.z), q = Math.min(ISLE.reach, Math.max(1.05, m1)); if (q !== m1) { P.x = ISLE.x + ((P.x - ISLE.x) * q) / m1; P.z = ISLE.z + ((P.z - ISLE.z) * q) / m1; } moved?.();
       P.y = p.up ? 4 * p.up * u * (1 - u) : 0; P.h = dir + p.off[0] + (p.off[1] - p.off[0]) * e; const out = { pose: p.pose, turning: inPlace, air: !!p.up, speed: p.pose === 'skate' ? 0.8 : 0.5 };
       if (u >= 1) { i++; t = 0; if (i >= list.length) { list = null; kind = null; P.y = 0; on.name(''); } else this.begin(); } return out;
     },
