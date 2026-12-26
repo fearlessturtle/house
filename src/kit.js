@@ -56,7 +56,6 @@ export const mats = {
   lamp: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(2.2, 2.2, 2.2) }),
   soft: new THREE.MeshBasicMaterial({ vertexColors: true }),
   glass: new THREE.MeshStandardMaterial({ color: '#dfe9ff', transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.2, depthWrite: false }),
-  // blankets, cushions and carpets
   cloth: detail(new THREE.MeshLambertMaterial({ vertexColors: true }), { key: 'cloth', height: 'fbm(p*1.1)*.22+fbm(p*14.)*.012', paint: 'diffuseColor.rgb*=.8+.4*fbm(p*9.);' }),
 };
 
@@ -110,7 +109,6 @@ export class Kit {
     const s = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, h)]), g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 2 });
     g.translate(0, 0, -w / 2); g.rotateY(Math.PI / 2); return this.add(g, color, { ...o, p: [x, y, z] });
   }
-  // Striped awning, sloping towards +z.
   awning(w, d, c1, c2, x, y, z, n = 7) {
     for (let i = 0; i < n; i++) { const cx = x - w / 2 + (w / n) * (i + 0.5), c = i % 2 ? c2 : c1; this.box(w / n, 0.1, d, c, cx, y, z + d / 2, { r: [0.42, 0, 0], round: 0 }); this.cyl(w / n / 2, w / n / 2, 0.08, c, cx, y - d * 0.2 - 0.12, z + d * 0.955, { r: [Math.PI / 2, 0, 0], seg: 16 }); }
     return this;

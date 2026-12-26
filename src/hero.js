@@ -97,8 +97,8 @@ export function makeHero(night) {
     return { up, low: joint(up, 0, -0.43, 0, [-2, -10, -2, 2, 0, 4], (i, j, k) => { if (j === -10) return '!' + PINK; if (j < -7) return SHOE; if (k > 1) return; return j < -4 ? WHITE : j === -4 ? '!' + CYAN : INK; }) };
   });
 
-  // ── winter clothes, all baby blue and white: a plush jacket that is open over a dress with a fur hem, a long scarf, earmuffs, mittens,
-  // net tights, leg warmers and white figure skates. Small things (bows, pompoms, wool) are built from cubes of half the size. ──
+  // Winter clothes, all baby blue and white: a plush jacket that is open over a dress with a fur hem, a long scarf, earmuffs, mittens,
+  // Net tights, leg warmers and white figure skates. Small things (bows, pompoms, wool) are built from cubes of half the size.
   const fur = (i, j, k) => ((i * 31 + j * 57 + k * 91) & 3) !== 0, tuft = (set, i, j, k) => set[(((i * 13) ^ (j * 7) ^ (k * 29)) >>> 0) % 3], PLUSH = ['#86b0e6', '#96bfef', '#78a3db'], SNOW = ['#f6f1f6', '#ebe4ee', '#fdfafd'], BLUSH = ['#fbe0e4', '#f4d0d8', '#fdebee'], DRESS = ['#6aabea', '#78b5f0', '#5f9fe2'], SATIN = '#d6ecff', MITT = ['#fffaf0', '#fff4e6', '#f7ecde'];
   const fine = (parent, box, paint, wide = 1) => { const g = joint(parent, 0, 0, 0, box, paint); g.scale.set(0.5 * wide, 0.5, 0.5 * wide); return g; }, round = (i, k) => Math.max(Math.abs(mid(i)), Math.abs(mid(k)));
   // a bow at [x, y, z] with two ribbons, and a pompom at the end of each: [x, y, z, radius]
@@ -107,7 +107,6 @@ export function makeHero(night) {
   const winter = [
     // the jacket: short, open in the middle, with a thick collar of fur
     joint(chest, 0, 0, 0, [-8, 0, -7, 8, 12, 7], (i, j, k) => { const s = side(i), r = Math.max(mid(s), Math.abs(k + 0.5) + 0.6), gap = k > 0 && s < (j > 7 ? 3 : 2); if (gap) return; if (j > 7) return r < 6.8 && r > 3 && (j < 10 || r > 4) && (r < 5.6 || fur(i, j, k)) ? tuft(BLUSH, i, j, k) : undefined; if (r > 6 || r < 3.6 || (r > 5.6 && !fur(i, j, k))) return; if (k > 3 && s === 2) return '#dfe9f5'; return tuft(PLUSH, i, j, k); }),
-    // the dress
     (() => { const g = joint(chest, 0, 0, 0, [-4, 0, -3, 4, 8, 3], (i, j, k) => (j === 7 ? (fur(i, j, k) ? '#ffffff' : '#fdeef3') : tuft(DRESS, i, j, k))); g.scale.set(1.07, 1, 1.09); return g; })(),
     joint(hips, 0, 0, 0, [-11, -5, -10, 11, 4, 10], (i, j, k) => { const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k)) * 1.12), low = j < -1, w = 4.7 + (2 - j) * 0.45 + (low ? 0.7 : 0); if (j < -3) return r < w + (fur(i, j, k) ? 1 : 0) && r > w - 2.2 ? tuft(SNOW, i, j, k) : undefined; if (r > w || r < w - 1.9) return; if (j === -1) return (i + k) & 1 ? '#ffffff' : '#dcecfb'; return (side(i) + side(k)) % 3 ? tuft(DRESS, i, j, k) : '#5490d2'; }),
     fine(hips, [-22, -17, -20, 22, 0, 20], (i, j, k) => (HEM.some((b) => bow(b, 3, i, j, k)) ? SATIN : pompom(round12, i, j, k) ? '#ffffff' : undefined)),
@@ -116,7 +115,6 @@ export function makeHero(night) {
       if (j > 14 && j < 20) { const r = Math.max(Math.abs(mid(i)) * 0.95, Math.abs(k + 0.5)); if (r > 4.6 && r < 7.4) return (i + k + 40) % 3 ? '#4f86c8' : '#4176b8'; }
       const out = 11 + Math.floor(Math.max(0, 2 - j) / 4.5) + (j > 12 ? Math.floor((12 - j) / 1.6) : 0); if (i > 0 && i < 7 && j < 17 && j > -14 && (k === out || k === out + 1)) return j < -9 ? (i % 2 ? '#4f86c8' : undefined) : i % 2 ? '#4f86c8' : j % 2 ? '#4176b8' : '#487ec0';
       if (NECK.some((b) => bow(b, 9, i, j, k)) || bow([-2, 12, 7], 6, i, j, k)) return SATIN; if (pompom(front, i, j, k)) return '#ffffff'; }),
-    // earmuffs
     joint(head, 0, 0, 0, [-12, 1, -5, 12, 16, 5], (i, j, k) => { const s = side(i), d = Math.hypot((mid(s) - 8.4) * 1.25, mid(j) - 6.2, k + 0.5); if (s > 5 && d < 3.7 + (fur(i, j, k) ? 0.4 : -0.2)) return tuft(SNOW, i, j, k); if (k < -2 || k > 1) return; if ((j > 8 && j < 13 && s === 7) || (j === 13 && s > 4 && s < 8) || (j === 14 && s < 6)) return tuft(SNOW, i, j, k); }),
     ...arms.flatMap(({ up, low }) => [joint(up, 0, 0, 0, [-4, -6, -4, 4, 4, 4], (i, j, k) => { const r = round(i, k); return r < 3 || (r < 3.6 && fur(i, j, k) && j < 3) ? tuft(PLUSH, i, j, k) : undefined; }), joint(low, 0, 0, 0, [-5, -9, -5, 5, 1, 5], (i, j, k) => { const r = round(i, k); if (j < -4) return r < 2.6 && !(j === -9 && r > 2) ? tuft(MITT, i, j, k) : undefined; if (j < -1) return r < 3.6 || (r < 4.6 && fur(i, j, k) && j === -3) ? tuft(BLUSH, i, j, k) : undefined; return r < 3 ? tuft(PLUSH, i, j, k) : undefined; })]),
     // tights with a net of white thread, and leg warmers of wool
@@ -138,7 +136,6 @@ export function makeHero(night) {
     lace: { lean: 0.75, ll: -1.45, rl: -1.45, lz: -0.05, rz: 0.05, lk: 1.2, rk: 1.2, la: -0.95, ra: -0.95, lo: -0.05, ro: -0.05, le: -0.2, re: -0.2, bow: 0.25 },
     lie: { ll: 0, rl: 0.06, lk: 0.05, rk: 0.12, la: -0.35, ra: -0.35, lo: 0.2, ro: 0.2, le: -1.5, re: -1.5 },
     use: { lean: 0.12, la: -1.15, ra: -0.95, lo: 0, ro: 0.05, le: -0.45, re: -0.55, bow: 0.12 },
-    // skating
     back: { lean: 0.2, ll: 0.1, rl: -0.25, lk: 0.35, rk: 0.45, la: 0.1, ra: 0.1, lo: 1.15, ro: 1.15, le: -0.12, re: -0.12 },
     prep: { lean: 0.42, ll: -0.55, lk: 1.05, rl: 0.85, rk: 0.35, la: 0.7, ra: 0.7, lo: 0.5, ro: 0.5, le: -0.1, re: -0.1 },
     pick: { lean: 0.5, ll: -0.6, lk: 1.15, rl: 1.05, rk: 0.05, la: -0.6, ra: 0.8, lo: 0.7, ro: 0.7, le: -0.1, re: -0.1 },

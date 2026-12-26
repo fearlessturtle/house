@@ -27,13 +27,11 @@ if (renderer) boot(); else { $('#loading').hidden = true; $('#b-door').hidden = 
 async function boot() {
   await Promise.race([document.fonts.load('800 40px Consolas, "Cascadia Code Variable"', 'MÜ'), new Promise((r) => setTimeout(r, 900))]);
   const canvas = renderer.domElement, FOV = 42; night.value = 1; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-  // what shiny things reflect
   const pm = new THREE.PMREMGenerator(renderer), shines = (back, ...colors) => { const studio = new THREE.Scene(); studio.background = new THREE.Color(back); for (const [c, p, x, y, z, w, h] of [[colors[0], 5, 0, 6, 0, 7, 7], [colors[1], 6, -6, 1, 0, 2, 5], [colors[2], 6, 6, 1, 0, 2, 5], [colors[3], 4, 0, 1, 6, 8, 3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(p), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); } return pm.fromScene(studio, 0.03).texture; }, shine = shines('#1c1440', '#ffb3e0', '#ff4fb8', '#3fdcff', '#ffc48f'), softShine = shines('#8a7460', '#fff4e4', '#ffdcb4', '#cfe6ff', '#ffe4c4');
 
   const out = makeOutside(); out.scene.environment = shine; out.scene.environmentIntensity = 0.24; let home = null, music = null, life = null; // the rooms are built a moment later
   const hero = makeHero(night), twin = makeHero(night), wear = { winter: false, skates: false }, P = { x: out.start[0], y: 0, z: out.start[1], h: 0, vx: 0, vz: 0, vy: 0, level: 0 }; twin.root.visible = false; const mirror = new THREE.Group(); mirror.scale.y = -1; mirror.add(twin.root); out.scene.add(mirror);
   const shade = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#150a2c', transparent: true, opacity: 0.42, depthWrite: false })); shade.renderOrder = 2; const ring = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#7ce9ff', transparent: true, opacity: 0.9, depthWrite: false })); ring.renderOrder = 3; ring.visible = false;
-  // ice dust from the skates
   const DUST = 60, dust = Array.from({ length: DUST }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3() })), dustMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.07), new THREE.MeshBasicMaterial({ color: '#dff6ff' }), DUST); dustMesh.frustumCulled = false; out.scene.add(dustMesh); let dustI = 0; const puff = (n, up = 1) => { for (let i = 0; i < n; i++) { const d = dust[dustI++ % DUST], a = Math.random() * 6.3; d.life = 1; d.p.set(P.x, P.y + 0.08, P.z); d.v.set(Math.cos(a) * 1.6 - P.vx * 0.1, 1 + Math.random() * 2 * up, Math.sin(a) * 1.6 - P.vz * 0.1); } };
 
   const cam = new THREE.PerspectiveCamera(FOV, 1, 0.3, 300), composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 2 })), view = new RenderPass(out.scene, cam), bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.11, 0.5, 1.0); { const size = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => size(w / 2, h / 2); } composer.addPass(view); composer.addPass(bloom); composer.addPass(new OutputPass());
@@ -44,7 +42,7 @@ async function boot() {
   function quality(l) { level = clamp(l, 0, 5); for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== LEVELS[level][1]) { t.samples = LEVELS[level][1]; t.dispose(); } bloom.enabled = !!LEVELS[level][2]; resize(); times = []; idle = 8; }
   { const g = renderer.getContext(), i = g.getExtension('WEBGL_debug_renderer_info'), n = i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : ''; quality(/swiftshader|basic render|llvmpipe/i.test(n) ? 4 : /intel|uhd|iris|radeon\(tm\) (vega|graphics)|mali|adreno/i.test(n) ? 2 : 0); } addEventListener('resize', resize);
 
-  // ── small stories: she walks, does something, waits; a step by the visitor ends them ──
+  // Small stories: she walks, does something, waits; a step by the visitor ends them
   const STOP = Symbol('stop'); let cancel = null, tale = 0; const timers = [];
   const halt = () => { tale++; doing = null; timers.length = 0; const c = cancel; cancel = null; c?.(); };
   async function script(story) {
@@ -55,10 +53,10 @@ async function boot() {
   const pressed = () => $('#b-sound').setAttribute('aria-pressed', audio.on), soundOn = () => { if (!audio.on) audio.toggle(); pressed(); };
   const key = (k) => { audio.musicKey(k); if (audio.music) audio.music.closed = () => menu(); pressed(); menu(); };
 
-  // ── books ──
+  // Books
   const book = makeBook(() => closeBook(), () => audio.tone('triangle', 700, 300, 0.09, 0.05)); const read = (id) => { document.body.classList.add('reading'); book.show(id); }, closeBook = () => { book.hide(); document.body.classList.remove('reading'); canvas.focus(); };
 
-  // ── the lake ──
+  // The lake
   const skater = makeSkater(P, { name: (t) => { if (t) ui.figure(t); else if (skater.program) ui.figure(''); else setTimeout(() => skater.busy || ui.figure(''), 900); }, dust: (n) => puff(n), sound: (k) => (k === 'leap' ? audio.hop() : k === 'land' ? audio.noise(3800, 0.3, 0.35) : audio.noise(1800, 1.2, 0.12)) });
   const bench = () => { rest = { act: 'bench', pose: ['lace', out.bench.sit[0], out.bench.sit[1], out.bench.sit[2], out.bench.turn] }; menu(); }, setSkates = (on) => { wear.skates = on; for (const h of [hero, twin]) { h.wear.skates = on; h.dress(); } };
   const lace = () => script(async (s) => { await s.walk(out.bench.at); bench(); P.vx = P.vz = 0; farGoal = 0.15; life.carry('skates'); ui.hint('she laces up her skates', 3000); await s.wait(1.2); life.carry(null); for (let i = 0; i < 4; i++) { audio.noise(2400, 0.16, 0.16); await s.wait(0.55); if (i === 1) setSkates(true); } rest = null; [P.x, P.z] = out.bench.ice; P.h = Math.atan2(P.x - ISLE.x, P.z - ISLE.z); P.vx = Math.sin(P.h) * 2.5; P.vz = Math.cos(P.h) * 2.5; farGoal = 0.3; yawGoal = 0.5; puff(10); ui.hint(touchy ? 'drag to skate, and choose a figure' : 'WASD to skate, space for an Axel, and choose a figure below'); });
@@ -70,7 +68,7 @@ async function boot() {
   let show = false; const endMusic = () => { if (show) { show = false; audio.music?.stop(); } }, endShow = () => { skater.stop(); P.vx *= 0.4; P.vz *= 0.4; ui.figure(''); endMusic(); menu(); };
   const lakeside = () => { const holds = life?.S.held === 'skates'; if (holds && wear.winter) return lace(); walk([11.2, 9.9], () => { ui.hint('her winter clothes and the skates are in the wardrobe upstairs'); }); };
 
-  // ── what she can do now: the buttons at the bottom ──
+  // What she can do now: the buttons at the bottom
   const B = (label, run) => ({ label, run });
   function menu() {
     if (doing || (rest?.act === 'bench')) return ui.acts(null);
@@ -89,7 +87,7 @@ async function boot() {
   }
   const harp = () => { soundOn(); [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 28].forEach((n, i) => { const f = 262 * 2 ** (n / 12); audio.tone('triangle', f, f * 0.999, 1.3, 0.16, i * 0.085); }); doing = 'use'; timers.push({ t: 1.1, f: () => { doing = null; menu(); } }); };
 
-  // ── input ──
+  // Input
   const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'jump', ShiftLeft: 'run', ShiftRight: 'run' }, keys = new Set(), NOTES = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon'];
   const playNote = (n) => { soundOn(); const was = music.song; music.touch(n); if (was) menu(); };
   const tookOver = () => { goal = null; if (rest && rest.act !== 'bench') rise(); if (!(rest?.act === 'bench')) halt(); };
@@ -116,7 +114,7 @@ async function boot() {
   const clampYaw = (y) => (inside() ? clamp(y, -0.85, 0.85) : y), up = (e) => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); sliding = null; if (p?.key) return; if (e.pointerId === stickId) { stickId = null; thumb.set(0, 0); stick.classList.remove('on'); } if (e.type === 'pointerup' && drag < 7) { const h = pick(e); if (h) use(h); } }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); farGoal = clamp(farGoal + e.deltaY * 0.0009, 0, 1); }, { passive: false });
 
-  // ── what a click does ──
+  // What a click does
   function use(h) {
     if (busy || rest?.act === 'bench') return; const { act } = h; if (act === 'player') return key(player.press(h.uv)); if (act === 'projects' || act === 'about' || act === 'hello') return ui.show(act); if (act?.startsWith('open:')) return ui.show(act.slice(5));
     if (act === 'tree' && !skater.busy) { world().party(); audio.star(); return ui.hint('happy new year!', 5000); }
@@ -135,7 +133,7 @@ async function boot() {
   const leave = () => { if (back) { [yawGoal, pitchGoal, farGoal] = back; back = null; } if (spot === 'fridge') home.on.fridge = false; if (spot === 'wardrobe') home.on.wardrobe = false; spot = null; };
   const study = () => { audio.music?.hush(true); ui.frame(SITE + '/', 'The study', 'Back to the house'); };
 
-  // ── walking to a place: around the furniture, and over the stairs to the other floor ──
+  // Walking to a place: around the furniture, and over the stairs to the other floor
   const grids = {}, grid = (name, make) => (grids[name] ??= make()), S = STAIRS, mid = (S.x0 + S.x1) / 2, foot = [mid, S.z1 + 0.3], top = [mid, S.z0 - 0.8];
   // on foot she stays on the island; on skates she goes around it, the shorter way
   const lakeRim = Array.from({ length: 130 }, (_, i) => { const [x, z] = shore((i / 130) * Math.PI * 2, 1.03); return [x - 0.5, z - 0.5, x + 0.5, z + 0.5]; });
@@ -159,7 +157,7 @@ async function boot() {
   })()); const warm = (scene) => Promise.race([renderer.compileAsync(scene, cam).catch(() => {}), new Promise((r) => setTimeout(r, 6000))]);
   function musicRoom() { if (music) return; music = makePianoRoom(); music.scene.environment = softShine; music.scene.environmentIntensity = 0.34; music.ended = menu; life.dress(); warm(music.scene); }
 
-  // ── one step ──
+  // One step
   const floorAt = () => (place !== 'hall' ? 0 : P.level === 2 ? clamp((S.z1 - P.z) / (S.z1 - S.z0), 0, 1) * S.up : P.level === 1 ? home.UP : 0);
   const out4 = (list, q) => { for (const [a, b, c, d] of list) { const x0 = a - q, z0 = b - q, x1 = c + q, z1 = d + q; if (P.x <= x0 || P.x >= x1 || P.z <= z0 || P.z >= z1) continue; const m = [P.x - x0, x1 - P.x, P.z - z0, z1 - P.z], i = m.indexOf(Math.min(...m)); if (i === 0) P.x = x0; else if (i === 1) P.x = x1; else if (i === 2) P.z = z0; else P.z = z1; } };
   let told = 0; function rim(low, high) { const m = fromIsle(P.x, P.z), k = clamp(m, low, high); if (k === m) return; P.x = ISLE.x + ((P.x - ISLE.x) / m) * k; P.z = ISLE.z + ((P.z - ISLE.z) / m) * k; if (wear.skates) { P.vx *= 0.8; P.vz *= 0.8; } else if (clock.value > told) { told = clock.value + 9; ui.hint('the ice is slippery. she needs warm clothes and her skates first'); menu(); } }

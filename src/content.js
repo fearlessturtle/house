@@ -1,6 +1,4 @@
-// ─────────────────────────────────────────────────────────────
 //  This is the only file you need to edit to change the site.
-// ─────────────────────────────────────────────────────────────
 
 // The first site. The project apps, their pictures and the CV live there, so this house stays small.
 export const SITE = 'https://fearlessturtle.github.io';

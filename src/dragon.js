@@ -10,7 +10,6 @@ export function dragon(k, { path, r, back, face, crown, rings = 80, legs = [] })
   const curve = new THREE.CatmullRomCurve3(path), size = r / 0.3, thick = (u) => r * (u < 0.45 ? 0.2 + 0.8 * Math.sin((u / 0.45) * Math.PI * 0.5) : 1 - (u - 0.45) * 0.3), p = V(), n = V(), s = V(), q = V(), spot = V();
   const frame = (u) => { curve.getPointAt(u, p); const t = curve.getTangentAt(u); n.copy(back(u, t)); n.addScaledVector(t, -n.dot(t)).normalize(); s.crossVectors(t, n); return t; };
   const L = curve.getLength(), step = L / rings, scale = new THREE.OctahedronGeometry(1), fin = new THREE.ConeGeometry(1, 1, 4).translate(0, 0.5, 0);
-  // the body under the scales
   for (let i = 0; i < 24; i++) { const a = i / 24, b = (i + 1) / 24; k.tube([0, 0.5, 1].map((m) => curve.getPointAt(a + (b - a) * m)), thick(a) * 0.96, '#b5701a', { end: thick(b) * 0.96, seg: 4, sides: 9 }); }
   for (let i = 0; i < rings; i++) {
     const u = (i + 0.5) / rings, t = frame(u), w = thick(u), many = 10;
@@ -19,7 +18,6 @@ export function dragon(k, { path, r, back, face, crown, rings = 80, legs = [] })
   }
   // the tail is a fan of green flames
   { const t = frame(0.001).clone().negate(), up = n.clone(), o = p.clone(); for (let i = 0; i < 13; i++) { const a = (i / 12 - 0.5) * 1.9, way = t.clone().multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a)).addScaledVector(s, ((i % 3) - 1) * 0.18); flame(k, o, way, up, size * (0.75 + (i % 4) * 0.13), 0.085 * size, GREEN[i % 3], i % 2 ? 0.3 : -0.25); } }
-  // short legs with green claws
   for (const [u, side, down] of legs) { frame(u); const o = p.clone().addScaledVector(s, side * thick(u) * 0.8), knee = o.clone().addScaledVector(s, side * r * 1.1).addScaledVector(n, r * 0.35), foot = knee.clone().addScaledVector(down, r * 1.7).addScaledVector(s, side * r * 0.2); k.tube([o, knee, foot], r * 0.42, GOLD[0], { end: r * 0.25, seg: 8, sides: 7, mat: 'gloss' }); const t = curve.getTangentAt(u); for (let i = -1; i < 3; i++) { const way = i < 2 ? t.clone().addScaledVector(s, i * 0.7) : t.clone().negate(); k.tube([foot, foot.clone().addScaledVector(way, r * 0.5).addScaledVector(down, -r * 0.18), foot.clone().addScaledVector(way, r * 0.95).addScaledVector(down, r * 0.2)], r * 0.17, GREEN[2], { end: r * 0.04, seg: 5, sides: 5 }); } for (let i = 0; i < 3; i++) flame(k, knee, n.clone().addScaledVector(t, -0.4 - i * 0.5).normalize(), t, r * 1.8, r * 0.16, GREEN[i]); }
 
   // the head: f forward, c up, d to its side

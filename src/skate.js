@@ -17,15 +17,12 @@ function memoriam() {
 
   // she begins with her arms around herself, looks up, and lets go
   go(2.2, 'hug', 0.1, 0, { name: 'In Memoriam' }); go(1.3, 'reach', 0.2); go(1.1, 'swayR', 1.2, 0, { name: '' }); go(0.9, 'sway', 2.4, 0, { curve: 0.8 }); go(1.2, 'skate', 5.4); face(true); go(1.3, 'back', 6.4, 0, { curve: 0.7 }); go(0.8, 'eagle', 6.2, PI / 2); face(false, 0.4);
-  // 3A
   go(0.4, 'skate', 6.4); jump('Triple Axel', 3, { forward: true, air: 'air' });
   go(0.7, 'reachR', 5, 0, { name: '', curve: 0.8 }); face(false, 0.45); go(1.5, 'bauer', 5.6, 0, { curve: -0.5 }); go(0.7, 'sway', 5.4);
-  // 3F
   jump('Triple flip', 3, { pick: true }); go(0.6, 'swayR', 4.8, 0, { name: '' }); face(false); go(1.0, 'skate', 4.4); go(0.6, 'lunge', 3); go(0.5, 'prep', 1.4, 0.5);
   // CCoSp: camel, sit, the other foot, and up into a Biellmann
   spin('Change foot combination spin', [['camel', 2.2, 9], ['sitspin', 2.1, 13], ['spin', 0.5, 9], ['layback', 1.2, 11], ['biellmann', 2.2, 12.5]]); leave();
   go(0.6, 'hug', 2.4, 0, { name: '' }); face(false, 0.5, 'reach', 3); go(1.4, 'skate', 5.8); face(true); go(1.6, 'back', 6.6, 0, { curve: 0.6 });
-  // 3Lz+3T
   jump('Triple Lutz', 3, { pick: true, next: true }); jump(null, 3, { pick: true }); list.at(-1).name = '+ triple toe loop'; go(0.8, 'reach', 5, 0, { curve: 0.8 });
   // StSq: turns to both sides, once round the whole island and out over the lake, with her arms and her back in every one of them
   face(false, 0.5); go(0.5, 'sway', 6, 0, { name: 'Step sequence', curve: 1.2 }); go(1.5, 'twizzle', 6, 3 * T, { even: true, curve: 0 }); go(0.5, 'swayR', 6, 0, { curve: -1.2 }); go(1.2, 'twizzle', 6, -2 * T, { even: true, curve: 0 }); go(0.5, 'lunge', 6, 0, { curve: 1 });
@@ -34,7 +31,6 @@ function memoriam() {
   go(1.1, 'skate', 7.4); lobes([-1, 1, -1, 1], 6.6); go(1.3, 'bauer', 6.8, 0, { curve: -0.7 }); go(0.6, 'lunge', 6); face(true, 0.4); go(1.2, 'back', 7.2, 0, { curve: 0.8 }); go(0.5, 'reachR', 6.6, 0, { curve: -1 }); face(false, 0.4); go(1.1, 'twizzle', 6.2, -2 * T, { even: true, curve: 0 }); go(0.5, 'swayR', 6.2, 0, { curve: 1.2 }); hop(); face(false, 0.4);
   go(1.1, 'skate', 7.4); lobes([1, -1], 6.6); go(1.2, 'eagle', 6.8, -PI / 2, { curve: -0.5 }); face(false, 0.35); go(0.8, 'kneel', 5.6, 0, { curve: -0.7 }); go(0.6, 'lunge', 5.4, 0, { curve: 0.8 });
   go(2.6, 'camel', 5.6, 0, { name: 'Spiral', curve: 0.5 }); go(0.6, 'skate', 3.4, 0, { name: '' }); go(0.4, 'prep', 1.8, 0.5);
-  // FCSp
   go(0.55, 'fly', 0.8, 5, { up: 0.75, even: true, leap: true, name: 'Flying camel spin' }); spin(undefined, [['camel', 3.4, 9.5], ['spin', 0.7, 12]]); leave(); go(0.6, 'sway', 2.2, 0, { name: '' }); go(0.5, 'swayR', 1.6); go(0.4, 'prep', 0.8, 0.4);
   // LSp, and she holds herself again
   spin('Layback spin', [['layback', 3.4, 11], ['biellmann', 2.8, 13]]); go(0.7, 'spin', 0.05, Math.ceil(a / T) * T - a, { name: '' }); go(1.1, 'reach', 0.05, 0, { name: 'In Memoriam' }); go(2.8, 'hug', 0.03); go(1.8, 'bow', 0.05, 0, { name: 'Thank you!' });
