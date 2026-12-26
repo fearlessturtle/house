@@ -53,10 +53,10 @@ export const ice = () => paint(1024, 1024, (x, w, h) => {
 });
 
 // The northern lights over snowy hills, as the windows show them.
+// What the rooms see through their windows: the dark, falling snow, and the lake with its snow.
 export const lights = (w, h, seed = 5) => paint(w, h, (x) => {
-  const r = rng(seed); x.fillStyle = fall(x, h, ['#0b0c34', '#1d1b5e', '#4a2f8a', '#a35c9e']); x.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,245,255,${r() * 0.9})`; const q = 0.8 + r() ** 5 * 3; x.beginPath(); x.arc(r() * w, r() * h * 0.7, q, 0, 7); x.fill(); }
-  x.globalCompositeOperation = 'lighter'; for (const [y, c, a] of [[0.2, '70,255,200', 0.32], [0.3, '150,110,255', 0.34], [0.12, '255,110,200', 0.22]]) for (let i = 0; i < w; i += 5) { const top = h * (y + Math.sin(i / w * 7 + y * 20) * 0.07 + Math.sin(i / w * 17) * 0.025), len = h * (0.2 + 0.1 * Math.sin(i / w * 23 + y * 9)), g = x.createLinearGradient(0, top - len, 0, top + len * 0.3); g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(0.8, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(i, top - len, 6, len * 1.3); } x.globalCompositeOperation = 'source-over';
-  for (const [b, c, k] of [[0.66, '#5a58b0', 0.05], [0.75, '#7d7ccb', 0.06], [0.85, '#a9a7e6', 0.05]]) { x.fillStyle = c; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 8) x.lineTo(i, h * (b + Math.sin(i / w * 6 + b * 30) * k + Math.sin(i / w * 15 + b * 12) * k * 0.3)); x.lineTo(w, h); x.fill(); }
+  const r = rng(seed); x.fillStyle = fall(x, h, ['#04040f', '#090a24', '#141543', '#23245f']); x.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { const q = 0.8 + r() ** 4 * 4; x.fillStyle = `rgba(225,232,255,${0.15 + r() * 0.6})`; x.beginPath(); x.arc(r() * w, r() * h * 0.8, q, 0, 7); x.fill(); }
+  const g = x.createLinearGradient(0, h * 0.74, 0, h * 0.9); g.addColorStop(0, '#2f5fae'); g.addColorStop(1, '#6fa4e6'); for (const [b, c, k] of [[0.7, '#5b66b4', 0.025], [0.755, g, 0.004], [0.87, '#a9b6ee', 0.03], [0.93, '#d3dcff', 0.03]]) { x.fillStyle = c; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 8) x.lineTo(i, h * (b + Math.sin(i / w * 9 + b * 30) * k + Math.sin(i / w * 23 + b * 12) * k * 0.4)); x.lineTo(w, h); x.fill(); }
 });
 // Wood laid in a zigzag.
 export const herring = (tones = ['#c08a62', '#b57c56', '#cf9b70', '#a96f4d']) => paint(1024, 1024, (x) => {

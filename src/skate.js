@@ -1,5 +1,5 @@
 // Figure skating. Every figure is a list of phases; the body can turn while she glides in another direction.
-import { LAKE } from './outside.js';
+import { ISLE, fromIsle, shore } from './outside.js';
 
 const PI = Math.PI, near = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export const JUMPS = { axel: ['Double Axel', 2.5], salchow: ['Double Salchow', 2], toe: ['Double toe loop', 2, 'pick'], loop: ['Double loop', 2], flip: ['Double flip', 2, 'pick'], lutz: ['Double Lutz', 2, 'pick'] };
@@ -17,17 +17,19 @@ function phases(id, quick) {
 }
 
 export function makeSkater(P, on) { // on: name(text), dust(n), sound(kind)
-  let list = null, i = 0, t = 0, dir = 0, speed = 0;
+  let list = null, i = 0, t = 0, dir = 0, speed = 0, mid = [0, 0]; const R = 11.5;
+  // the figures stay in a circle of clear ice near her, away from the island and from the dark
+  const clearIce = () => { const a = Math.atan2((P.z - ISLE.z) / ISLE.rz, (P.x - ISLE.x) / ISLE.rx), room = R / ISLE.rz; return shore(a, Math.min(ISLE.reach - room, Math.max(1.06 + room, fromIsle(P.x, P.z)))); };
   return {
     get busy() { return !!list; }, get dir() { return dir; },
-    start(id) { if (list) return; const all = id === 'program' ? PROGRAM.flatMap((q, n) => phases(q, n > 0)) : phases(id); if (id === 'program') all.push({ d: 0.6, pose: 'skate', v: 1, off: [0, 0], name: '' }, { d: 1.8, pose: 'bow', v: 0.1, off: [0, 0], name: 'Thank you!' }); list = all; i = 0; t = 0; speed = Math.hypot(P.vx, P.vz); dir = speed > 0.6 ? Math.atan2(P.vx, P.vz) : P.h; this.begin(); },
+    start(id) { if (list) return; const all = id === 'program' ? PROGRAM.flatMap((q, n) => phases(q, n > 0)) : phases(id); if (id === 'program') all.push({ d: 0.6, pose: 'skate', v: 1, off: [0, 0], name: '' }, { d: 1.8, pose: 'bow', v: 0.1, off: [0, 0], name: 'Thank you!' }); list = all; mid = clearIce(); i = 0; t = 0; speed = Math.hypot(P.vx, P.vz); dir = speed > 0.6 ? Math.atan2(P.vx, P.vz) : P.h; this.begin(); },
     begin() { const p = list[i]; if (p.name !== undefined && p.name !== null) on.name(p.name); if (p.leap) { on.dust(18); on.sound('leap'); } if (p.land) { on.dust(24); on.sound('land'); } if (p.turning) on.sound('spin'); },
     stop() { if (list) { list = null; P.y = 0; on.name(''); } },
     step(dt) {
       const p = list[i]; t += dt; const u = Math.min(1, t / p.d), e = p.even ? u : u * u * (3 - 2 * u), inPlace = p.turning; speed += (p.v - speed) * (1 - Math.exp(-dt * (p.v < 1.5 ? 6 : 3.2)));
       // she looks ahead and curves back before the edge
-      const look = 3.4, nx = (P.x + Math.sin(dir) * look - LAKE.x) / LAKE.rx, nz = (P.z + Math.cos(dir) * look - LAKE.z) / LAKE.rz, m = Math.hypot(nx, nz); if (!inPlace) { const want = Math.atan2(LAKE.x - P.x, LAKE.z - P.z), turn = near(dir, want); dir += (m > 0.6 ? Math.sign(turn) * Math.min(Math.abs(turn) * 3, 1 + (m - 0.6) * 5) : 0.28) * dt; }
-      P.vx = Math.sin(dir) * speed; P.vz = Math.cos(dir) * speed; P.x += P.vx * dt; P.z += P.vz * dt; const q = Math.hypot((P.x - LAKE.x) / LAKE.rx, (P.z - LAKE.z) / LAKE.rz); if (q > 0.9) { P.x = LAKE.x + ((P.x - LAKE.x) * 0.9) / q; P.z = LAKE.z + ((P.z - LAKE.z) * 0.9) / q; }
+      const look = 3.4, nx = (P.x + Math.sin(dir) * look - mid[0]) / R, nz = (P.z + Math.cos(dir) * look - mid[1]) / R, m = Math.hypot(nx, nz); if (!inPlace) { const want = Math.atan2(mid[0] - P.x, mid[1] - P.z), turn = near(dir, want); dir += (m > 0.6 ? Math.sign(turn) * Math.min(Math.abs(turn) * 3, 1 + (m - 0.6) * 5) : 0.28) * dt; }
+      P.vx = Math.sin(dir) * speed; P.vz = Math.cos(dir) * speed; P.x += P.vx * dt; P.z += P.vz * dt; const m1 = fromIsle(P.x, P.z), q = Math.min(ISLE.reach, Math.max(1.05, m1)); if (q !== m1) { P.x = ISLE.x + ((P.x - ISLE.x) * q) / m1; P.z = ISLE.z + ((P.z - ISLE.z) * q) / m1; }
       P.y = p.up ? 4 * p.up * u * (1 - u) : 0; P.h = dir + p.off[0] + (p.off[1] - p.off[0]) * e; const out = { pose: p.pose, turning: inPlace, air: !!p.up, speed: p.pose === 'skate' ? 0.8 : 0.5 };
       if (u >= 1) { i++; t = 0; if (i >= list.length) { list = null; P.y = 0; on.name(''); } else this.begin(); } return out;
     },

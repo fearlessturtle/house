@@ -1,6 +1,6 @@
 # Milena's house
 
-A purple house beside a frozen lake at night, made with three.js. Inside are a living room with a kitchen and a bedroom upstairs, a music room with a grand piano, and the study, which is my first site: <https://fearlessturtle.github.io>.
+A house with curved roofs on a small island of snow, in the middle of a dark frozen lake, made with three.js. Inside are a living room with a kitchen and a bedroom upstairs, a music room with a grand piano, and the study, which is my first site: <https://fearlessturtle.github.io>.
 
 ## Open it on your computer
 
@@ -33,7 +33,8 @@ NeuroScope, Sports Manager, Exam Scheduler, their pictures, the CV, the books an
 
 | File | |
 | --- | --- |
-| `outside.js` | the house from outside and the lake |
+| `outside.js` | the house from outside, the island and the ice |
+| `roof.js` | the curved tiled roofs |
 | `inside.js` | the living room, the kitchen and the bedroom |
 | `piano.js`, `scores.js` | the music room, her hands, and the pieces |
 | `life.js`, `food.js` | cooking, washing, clothes, and the things she carries |
