@@ -4,7 +4,7 @@ import { Kit, rng, mats, tone } from './kit.js';
 
 const LOOKS = {
   night: { needles: ['#1f8f78', '#2ba58a', '#17705f', '#3cc0a0'], snow: 0.16, balls: ['#ff4fb8', '#ffd36a', '#8f6bff', '#35e6ff'], lights: ['#ffd98a', '#ff7fd0', '#7ce9ff'], chain: '#ffc47a', star: '#ffe08a', gifts: [['#ff4fb8', '#fff0c0'], ['#7c55c8', '#7ce9ff'], ['#2ba6a4', '#ffd36a'], ['#ff9a5a', '#fff']] },
-pastel: { needles: ['#a9dcc6', '#bfe8d6', '#93cdb5', '#d3f2e4'], snow: 0.34, balls: ['#ffb9d8', '#cdb8f5', '#ffd9b0', '#aed8f8'], lights: ['#fff2cf', '#ffd0e8', '#d8ecff'], chain: '#ffe3ef', star: '#fff0b8', gifts: [['#ffbfdc', '#fff6fb'], ['#cbb9f3', '#ffe6c4'], ['#a9dcc6', '#fff6fb'], ['#afd6f7', '#ffd0e4']] },
+pastel: { needles: ['#6fc7a2', '#8ad6b6', '#55b08b', '#a9e6cc'], snow: 0.16, balls: ['#ff7fb8', '#a883f0', '#ffb765', '#6fbdf7'], lights: ['#fff2cf', '#ffd0e8', '#d8ecff'], chain: '#ffe3ef', star: '#fff0b8', gifts: [['#ffbfdc', '#fff6fb'], ['#cbb9f3', '#ffe6c4'], ['#a9dcc6', '#fff6fb'], ['#afd6f7', '#ffd0e4']] },
 };
 
 export function makeTree(h = 5, look = 'night') {

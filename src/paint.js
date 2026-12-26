@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { rng, tone } from './kit.js';
 
 export const FONT = 'Consolas, "Cascadia Code Variable", monospace';
-// In the rooms, a picture is painted again in the pastel of the moment.
+// In the rooms, a picture is painted again in the hue of the moment.
 const recolor = (x, w, h, table) => { const d = x.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const s = table[(a[i] * 77 + a[i + 1] * 151 + a[i + 2] * 28) >> 8]; a[i] = s[0]; a[i + 1] = s[1]; a[i + 2] = s[2]; } x.putImageData(d, 0, 0); };
 export function paint(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h); if (tone.table) recolor(x, w, h, tone.table); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 export const picture = (map, w, h, power = 1, more = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, color: new THREE.Color(power, power, power), ...more }));

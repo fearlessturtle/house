@@ -34,6 +34,7 @@ NeuroScope, Sports Manager, Exam Scheduler, their pictures, the CV, the books an
 | File | |
 | --- | --- |
 | `outside.js` | the house from outside, the island and the ice |
+| `dragon.js` | the golden dragons on the roof, the pillars and the stones |
 | `tree.js` | the New Year trees |
 | `roof.js` | the curved tiled roofs |
 | `inside.js` | the living room, the kitchen and the bedroom |

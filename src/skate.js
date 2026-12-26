@@ -55,8 +55,8 @@ export function makeSkater(P, on) { // on: name(text), dust(n), sound(kind)
   let list = null, i = 0, t = 0, dir = 0, speed = 0, kind = null, way = 1, phase = 0, base = 1.5, swing = 0; const angle = () => Math.atan2((P.z - ISLE.z) / ISLE.rz, (P.x - ISLE.x) / ISLE.rx);
   // Her way over the lake goes round the island in long waves: in to the shore, then far out on the ice. A step sequence uses all of the ice.
   function steer(p, dt) {
-    const program = kind === 'program' || kind === 'memoriam', [b, w, waves] = p.wide ? [1.95, 0.8, 3.5] : program ? [1.6, 0.35, 2] : [Math.min(2.4, Math.max(1.35, base)), 0.12, 2], q = 1 - Math.exp(-dt * 0.8); base += (b - base) * q; swing += (w - swing) * q;
-    const a = angle(), ahead = 5 / (14 * fromIsle(P.x, P.z)), [x, z] = shore(a + way * ahead, base + swing * Math.sin(phase + ahead * waves)), want = Math.atan2(x - P.x, z - P.z) + (p.curve ?? 0) * 0.4;
+    const program = kind === 'program' || kind === 'memoriam', [b, w, waves] = p.wide ? [2.3, 0.6, 3.5] : program ? [2.05, 0.35, 2.5] : [Math.min(2.5, Math.max(1.8, base)), 0.2, 2], q = 1 - Math.exp(-dt * 0.8); base += (b - base) * q; swing += (w - swing) * q;
+    const a = angle(), ahead = 5 / (14 * fromIsle(P.x, P.z)), [x, z] = shore(a + way * ahead, base + swing * (Math.sin(phase + ahead * waves) + 0.3 * Math.sin(phase * 0.43 + 2))), want = Math.atan2(x - P.x, z - P.z) + (p.curve ?? 0) * 0.4;
     dir += Math.max(-2, Math.min(2, near(dir, want) * 2.8)) * dt; return () => { phase += Math.abs(near(a, angle())) * waves; };
   }
   return {
