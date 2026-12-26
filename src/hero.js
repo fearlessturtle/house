@@ -2,6 +2,7 @@
 // Each part is described by a function that says which cube has which colour.
 // Her joints are moved by a little code in pose().
 import * as THREE from 'three';
+import { item } from './food.js';
 
 const V = 0.055, INK = '#241640', INK2 = '#33205a', SKIN = '#ffdccb', HAIR = ['#b78cff', '#c79bf6', '#dd8fe6', '#ff86cf'], PINK = '#ff6fc0', CYAN = '#6fe6ff', WHITE = '#fff2fa', SHOE = '#f3e4f6';
 // '!' before a colour makes the cube glow, '~' makes it see-through light
@@ -40,6 +41,7 @@ export const makeup = (() => {
   };
 })();
 
+export const BITE = 1.5; // seconds for one bite
 export function makeHero(night) {
   const solid = new THREE.ShaderMaterial({ uniforms: { uNight: night }, vertexColors: true, vertexShader: 'varying vec3 vC,vN,vV; void main(){ vC=color; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vV=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: `varying vec3 vC,vN,vV; uniform float uNight; void main(){ vec3 n=normalize(vN); float l=dot(n,normalize(vec3(-.45,.75,.5))); vec3 o=vC*mix(mix(vec3(.66,.58,.82),vec3(.50,.42,.82),uNight),vec3(1.04,1.,1.04),smoothstep(-.5,.75,l)); float rim=1.-clamp(dot(n,normalize(vV)),0.,1.); o+=mix(vec3(1.,.3,.8),vec3(.25,.8,1.),step(0.,n.x))*rim*rim*rim*uNight*.4; gl_FragColor=vec4(o,1.);\n#include <colorspace_fragment>\n}` });
@@ -124,11 +126,12 @@ export function makeHero(night) {
   const boots = legs.map(({ low }) => cover(low, -11, -5, (i, j, k) => { if (j === -11) return k < 5 ? '#d9c3ae' : undefined; if (j < -7) return tuft(MITT, i, j, k); return k > 2 ? undefined : tuft(SNOW, i, j, k); }));
   const skates = legs.map(({ low }) => { const g = cover(low, -10, -5, (i, j, k) => { const s = side(i); if (j < -7) return j === -10 ? '#7a5648' : k === 4 && j === -8 ? undefined : k > 1 && k < 4 && j === -8 && s === 0 ? '#dfe3ea' : '#ffffff'; if (k > 2) return; return k === 2 && s === 0 && j % 2 ? '#cfd6e2' : '#ffffff'; }), metal = new THREE.MeshBasicMaterial({ color: '#e2f7ff' }); for (const [w, h, d, y, z] of [[0.022, 0.05, 0.47, -0.655, 0.07], [0.028, 0.08, 0.05, -0.6, -0.08], [0.028, 0.08, 0.05, -0.6, 0.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), metal); m.position.set(0, y, z); g.add(m); } return g; });
   const hand = new THREE.Group(); hand.position.set(0, 0.16, 0.46); chest.add(hand); // what she carries in front of her
+  const fork = item('fork'); fork.scale.setScalar(1.25); fork.visible = false; arms[1].low.add(fork);
   const wear = { winter: false, skates: false }, dress = () => { for (const m of winter) m.visible = wear.winter; for (const m of boots) m.visible = wear.winter && !wear.skates; for (const m of skates) m.visible = wear.skates; wings.visible = headset.visible = skirt.visible = !wear.winter; }; dress();
 
-  root.scale.setScalar(1.18); let phase = 0, blink = 2, spinning = 0; const now = {}, sway = { x: 0, z: 0, vx: 0, vz: 0 }, last = new THREE.Vector3(), w = new THREE.Vector3(), inv = new THREE.Quaternion();
+  root.scale.setScalar(1.18); let phase = 0, chew = 0, blink = 2, spinning = 0; const now = {}, sway = { x: 0, z: 0, vx: 0, vz: 0 }, last = new THREE.Vector3(), w = new THREE.Vector3(), inv = new THREE.Quaternion();
   // Poses. l and r are her two sides (her weight is on the leg that stays down). Legs: ll swing (+ is back), lz out, lk knee. Arms: la swing (- is up), lo out, le elbow.
-  const REST = { hy: 0, pitch: 0, lean: 0, twist: 0, bow: 0, ll: 0, rl: 0, lz: -0.03, rz: 0.03, lk: 0.05, rk: 0.05, la: 0, ra: 0, lo: 0.16, ro: 0.16, le: -0.25, re: -0.25 };
+  const REST = { hy: 0, pitch: 0, lean: 0, twist: 0, bow: 0, ll: 0, rl: 0, lz: -0.03, rz: 0.03, lk: 0.05, rk: 0.05, la: 0, ra: 0, lo: 0.16, ro: 0.16, le: -0.25, re: -0.25, fork: 0 };
   const POSES = {
     sit: { lean: -0.06, ll: -1.5, rl: -1.5, lz: -0.08, rz: 0.08, lk: 1.45, rk: 1.45, la: -0.5, ra: -0.5, le: -0.5, re: -0.5 },
     type: { lean: 0.1, ll: -1.5, rl: -1.5, lz: -0.08, rz: 0.08, lk: 1.45, rk: 1.45, la: -0.85, ra: -0.85, lo: 0.02, ro: 0.02, le: -0.7, re: -0.7 },
@@ -162,22 +165,25 @@ export function makeHero(night) {
     fly: { pitch: 0.75, lean: 0.1, ll: 0.75, lk: 0.1, rl: 0.35, rk: 0.1, la: -0.2, ra: -0.2, lo: 1.45, ro: 1.45, le: 0, re: 0, bow: -0.4 },
     bow: { lean: 0.95, ll: 0.12, rl: 0.75, lk: 0.25, rk: 0.2, la: -0.6, ra: 0.5, lo: 1.1, ro: 1.1, le: -0.2, re: -0.2, bow: 0.3 },
   }, FEET = new Set(['back', 'prep', 'pick', 'land', 'spin', 'sitspin', 'camel', 'layback', 'biellmann', 'bow', 'skate', 'twizzle', 'bauer', 'eagle', 'lunge', 'reach', 'reachR', 'hug', 'sway', 'swayR', 'kneel']);
+  // her right hand with the fork, over the plate and at her mouth; bite() goes from 0 to 1 and back
+  const PLATE = { ra: -0.8, ro: -0.7, re: -2.14, fork: 1.6 }, MOUTH = { ra: 0.42, ro: 0.45, re: -2.5, fork: -0.5 }, bite = (t) => { const u = (t / BITE) % 1; return THREE.MathUtils.smoothstep(u, 0.15, 0.45) * (1 - THREE.MathUtils.smoothstep(u, 0.65, 0.95)); };
   return {
-    root, face: paint, wear, dress,
+    root, fork, face: paint, wear, dress,
     hold(o) { hand.clear(); if (o) hand.add(o); }, get held() { return hand.children[0] ?? null; },
     pose(dt, t, act, speed = 0) {
       phase += dt * (act === 'skate' ? 2.6 + speed * 2.6 : 5 + speed * 8.5); const s = Math.sin(phase), c = Math.cos(phase), v = act === 'walk' ? speed : 0, idle = Math.sin(t * 1.9) * 0.03, full = hand.children.length > 0 && (act === 'walk' || act === 'skate');
+      fork.visible = act === 'dine'; fork.position.set(0, wear.winter ? -0.3 : -0.2, 0.05); if (act !== 'dine') chew = 0;
       const want = { ...REST, ...(POSES[act] ?? {}) };
       if (act === 'jump') Object.assign(want, { lean: 0.1, bow: 0.1, ll: -1, rl: 0.35, lk: 1.4, rk: 0.7, la: -2.4, ra: -2.1, lo: 0.65, ro: 0.65 });
       else if (act === 'skate') Object.assign(want, { lean: 0.12 + 0.3 * speed, bow: -0.05, ll: 0.1 + Math.max(0, s) * 0.75 * speed - 0.25, rl: 0.1 + Math.max(0, -s) * 0.75 * speed - 0.25, lz: -0.04 - Math.max(0, s) * 0.5 * speed, rz: 0.04 + Math.max(0, -s) * 0.5 * speed, lk: 0.4 + Math.max(0, -s) * 0.45 * speed, rk: 0.4 + Math.max(0, s) * 0.45 * speed, la: -s * 0.5 * speed, ra: s * 0.5 * speed, lo: 0.35 + 0.5 * speed, ro: 0.35 + 0.5 * speed, le: -0.2, re: -0.2 });
       else if (act === 'walk') Object.assign(want, { hy: Math.abs(c) * 0.075 * v - 0.02 * v, lean: 0.17 * v + idle * 0.5, bow: idle, ll: s * 0.95 * v, rl: -s * 0.95 * v, lk: 0.12 + Math.max(0, -c) * 1.35 * v, rk: 0.12 + Math.max(0, c) * 1.35 * v, la: -s * 0.95 * v + 0.05, ra: s * 0.95 * v + 0.05, lo: 0.16 + 0.06 * v + idle, ro: 0.16 + 0.06 * v + idle, le: -0.25 - 1.05 * v, re: -0.25 - 1.05 * v });
-      else if (act === 'use') { want.la += Math.sin(t * 7) * 0.16; want.ra += Math.cos(t * 7) * 0.16; } else if (act === 'type') { want.le += Math.sin(t * 13) * 0.08; want.re += Math.cos(t * 11) * 0.08; } else if (act === 'eat') Object.assign(want, POSES.sit, { la: -0.9 + Math.sin(t * 4) * 0.35, le: -1.35, ra: -0.7, re: -0.6, lean: 0.08 }); else if (act === 'sit' || act === 'listen') want.lean += idle; else if (act === 'lace') want.la += Math.sin(t * 9) * 0.12;
+      else if (act === 'use') { want.la += Math.sin(t * 7) * 0.16; want.ra += Math.cos(t * 7) * 0.16; } else if (act === 'type') { want.le += Math.sin(t * 13) * 0.08; want.re += Math.cos(t * 11) * 0.08; } else if (act === 'dine') { const m = bite(chew += dt); Object.assign(want, POSES.sit, { lean: 0.12 - 0.04 * m, bow: 0.22 - 0.2 * m, la: -0.75, lo: 0.1, le: -0.5 }); for (const n in PLATE) want[n] = PLATE[n] + (MOUTH[n] - PLATE[n]) * m; } else if (act === 'eat') Object.assign(want, POSES.sit, { la: -0.9 + Math.sin(t * 4) * 0.35, le: -1.35, ra: -0.7, re: -0.6, lean: 0.08 }); else if (act === 'sit' || act === 'listen') want.lean += idle; else if (act === 'lace') want.la += Math.sin(t * 9) * 0.12;
       if (full) Object.assign(want, { la: -0.75, ra: -0.75, lo: 0.02, ro: 0.02, le: -0.75, re: -0.75 }); if (wear.winter) { want.lo += 0.12; want.ro += 0.12; }
       const k = 1 - Math.exp(-dt * (act === 'walk' && v > 0.2 ? 26 : act === 'air' || act === 'rippon' ? 20 : 11)); for (const n in want) now[n] = (now[n] ?? want[n]) + (want[n] - (now[n] ?? want[n])) * k;
       // on the ice her height follows from the leg that she stands on
       const reach = (a, b) => 0.43 * Math.cos(a + now.pitch) + 0.55 * Math.cos(a + b + now.pitch); spinning += ((FEET.has(act) ? 1 : 0) - spinning) * k; hips.position.y = 0.98 + now.hy + (Math.max(reach(now.ll, now.lk), reach(now.rl, now.rk)) - 0.98) * spinning; hips.rotation.x = now.pitch;
       chest.rotation.x = now.lean; chest.rotation.y = s * 0.12 * v + now.twist; hips.rotation.y = -s * 0.1 * v; head.rotation.x = now.bow - now.lean * 0.6; head.rotation.y = act === 'walk' && !v ? Math.sin(t * 0.6) * 0.22 : 0; head.rotation.z = Math.sin(t * 0.8) * 0.035;
-      legs[0].up.rotation.set(now.ll, 0, now.lz); legs[1].up.rotation.set(now.rl, 0, now.rz); legs[0].low.rotation.x = now.lk; legs[1].low.rotation.x = now.rk; arms[0].up.rotation.set(now.la, 0, -now.lo); arms[1].up.rotation.set(now.ra, 0, now.ro); arms[0].low.rotation.x = now.le; arms[1].low.rotation.x = now.re;
+      legs[0].up.rotation.set(now.ll, 0, now.lz); legs[1].up.rotation.set(now.rl, 0, now.rz); legs[0].low.rotation.x = now.lk; legs[1].low.rotation.x = now.rk; arms[0].up.rotation.set(now.la, 0, -now.lo); arms[1].up.rotation.set(now.ra, 0, now.ro); arms[0].low.rotation.x = now.le; arms[1].low.rotation.x = now.re; fork.rotation.x = now.fork;
       // her hair lags behind, like on a spring
       root.getWorldPosition(w); const move = w.clone().sub(last).divideScalar(Math.max(dt, 0.008)); last.copy(w); if (move.length() > 80) move.set(0, 0, 0); move.applyQuaternion(root.getWorldQuaternion(inv).invert()); const gx = THREE.MathUtils.clamp(move.z * 0.055, -0.4, 1.15) - move.y * 0.02, gz = THREE.MathUtils.clamp(-move.x * 0.05, -0.6, 0.6);
       sway.vx += ((gx - sway.x) * 60 - sway.vx * 7) * dt; sway.vz += ((gz - sway.z) * 60 - sway.vz * 7) * dt; sway.x += sway.vx * dt; sway.z += sway.vz * dt; tails.forEach((g, i) => g.rotation.set(sway.x + Math.sin(t * 2.2 + i) * 0.05 + (v ? s * 0.08 : 0), 0, sway.z + (i ? 1 : -1) * (0.05 + Math.max(0, sway.x) * 0.25)));
