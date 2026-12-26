@@ -62,12 +62,11 @@ export function makeHero(night) {
   const hips = joint(root, 0, 0.98, 0, [-9, -5, -8, 9, 3, 8], (i, j, k) => { // a pleated skirt with a line of light
     const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k)) * 1.12), w = 3.6 + (2 - j) * 0.55; if (r > w || (j < 0 && r < w - 1.7)) return; if (j === 2) return WHITE; if (j === -5) return '!' + CYAN; return (side(i) + side(k)) % 3 ? '#ff9ed6' : '#ff78c4';
   });
-  const chest = joint(hips, 0, 0.13, 0, [-14, 0, -6, 14, 10, 5], (i, j, k) => {
-    const s = side(i); if (k < -3) { // little wings of light
-      const wing = ['...000...', '..00000..', '.0000000.', '00000000.', '.00000...', '..000....', '...0.....'], row = wing[8 - j]; if (k === -5 && s > 1 && s < 11 && row?.[s - 2] === '0') return s % 3 ? '~#ff8fd6' : '~#8fdcff'; return; }
-    const w = j < 2 ? 3 : 4; if (s >= w || k < -3 || k > 2 || (j > 7 && s > 2)) return; if (j > 8) return s < 2 && k > -2 && k < 2 ? SKIN : undefined; if (j === 8) return WHITE;
+  const chest = joint(hips, 0, 0.13, 0, [-5, 0, -4, 5, 10, 4], (i, j, k) => {
+    const s = side(i), w = j < 2 ? 3 : 4; if (s >= w || k < -3 || k > 2 || (j > 7 && s > 2)) return; if (j > 8) return s < 2 && k > -2 && k < 2 ? SKIN : undefined; if (j === 8) return WHITE;
     if (k === 2) { if (j === 7 && s === 0) return '!' + CYAN; if ((j === 7 && s < 3) || (j === 6 && s > 0 && s < 3)) return PINK; if (s === 0) return '!' + PINK; } if (j === 0) return '!' + PINK; return j % 3 ? INK : INK2;
   });
+  const wings = joint(chest, 0, 0, 0, [-14, 0, -6, 14, 10, -3], (i, j, k) => { const s = side(i), row = ['...000...', '..00000..', '.0000000.', '00000000.', '.00000...', '..000....', '...0.....'][8 - j]; if (k === -5 && s > 1 && s < 11 && row?.[s - 2] === '0') return s % 3 ? '~#ff8fd6' : '~#8fdcff'; });
   const head = joint(chest, 0, 0.56, 0, [-9, 0, -7, 9, 18, 7], (i, j, k) => {
     const s = side(i);
     // headset: a band, two cups and cat ears
@@ -95,22 +94,63 @@ export function makeHero(night) {
     return { up, low: joint(up, 0, -0.43, 0, [-2, -10, -2, 2, 0, 4], (i, j, k) => { if (j === -10) return '!' + PINK; if (j < -7) return SHOE; if (k > 1) return; return j < -4 ? WHITE : j === -4 ? '!' + CYAN : INK; }) };
   });
 
-  root.scale.setScalar(1.18); let phase = 0, blink = 2; const now = {}, sway = { x: 0, z: 0, vx: 0, vz: 0 }, last = new THREE.Vector3(), w = new THREE.Vector3(), inv = new THREE.Quaternion();
+  // ── winter clothes: a fluffy coat, a hat with cat ears, mittens and boots; and white figure skates ──
+  const fur = (i, j, k) => ((i * 31 + j * 57 + k * 91) & 3) !== 0, PLUSH = ['#f7a6cf', '#ffb9db', '#ef95c4'], SNOW = ['#fff7fb', '#f3e6f7', '#ffffff'], tuft = (set, i, j, k) => set[(((i * 13) ^ (j * 7) ^ (k * 29)) >>> 0) % 3];
+  const winter = [
+    joint(chest, 0, 0, 0, [-7, -1, -6, 7, 11, 6], (i, j, k) => { const s = side(i), r = Math.max(mid(s), Math.abs(k + 0.5) + 0.6); if (j > 7) return r < 5.6 && r > 2 && (r < 4.6 || fur(i, j, k)) ? tuft(SNOW, i, j, k) : undefined; if (r > 6 || (r > 5 && !fur(i, j, k))) return; if (k > 3 && s === 0) return tuft(SNOW, i, j, k); if (k > 4 && s === 1 && j % 3 === 1) return INK; return tuft(PLUSH, i, j, k); }),
+    joint(hips, 0, 0, 0, [-10, -6, -9, 10, 4, 9], (i, j, k) => { const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k)) * 1.12), w = 5.2 + (2 - j) * 0.45; if (r > w + 0.8 || r < w - 1.8 || (r > w && !fur(i, j, k))) return; return tuft(j < -3 ? SNOW : Math.abs(k) < 2 && 0 ? SNOW : PLUSH, i, j, k); }),
+    joint(head, 0, 0, 0, [-10, 1, -9, 10, 20, 8], (i, j, k) => {
+      const s = side(i); if (s > 6 && s < 10 && j > 2 && j < 10 && k > -4 && k < 4) return Math.hypot(j - 6, k + 0.5) < 3.4 && (s < 9 || fur(i, j, k)) ? tuft(SNOW, i, j, k) : undefined; const r = Math.max(mid(s) / 7.6, Math.abs(k + 0.5) / 7.4);
+      if (j === 10 || j === 11) return r < 1.06 && r > 0.8 && (r < 0.97 || fur(i, j, k)) ? tuft(SNOW, i, j, k) : undefined; if (j > 11 && j < 15) return r < 1 - (j - 12) * 0.16 ? tuft(PLUSH, i, j, k) : undefined; const e = j - 14; if (e > 0 && e < 5 && k > -3 && k < 1 && s >= 2 + Math.floor(e / 2) && s <= 7 - Math.ceil(e / 2)) return k === 0 && s > 2 && s < 6 && e < 4 ? '#ff6fc0' : tuft(PLUSH, i, j, k); }),
+    ...arms.flatMap(({ up, low }) => [joint(up, 0, 0, 0, [-4, -6, -4, 4, 4, 4], (i, j, k) => { const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k))); return r < 3 || (r < 3.6 && fur(i, j, k) && j < 3) ? tuft(PLUSH, i, j, k) : undefined; }), joint(low, 0, 0, 0, [-4, -8, -4, 4, 1, 4], (i, j, k) => { const r = Math.max(Math.abs(mid(i)), Math.abs(mid(k))); if (j < -4) return r < 2.6 ? tuft(['#8fd8f2', '#a9e4f7', '#7fcdec'], i, j, k) : undefined; if (j < -2) return r < 3.6 ? tuft(SNOW, i, j, k) : undefined; return r < 3 ? tuft(PLUSH, i, j, k) : undefined; })]),
+  ];
+  const cover = (g, y0, y1, paint) => { const m = joint(g, 0, 0, 0, [-3, y0, -3, 3, y1, 5], paint); return m; };
+  const boots = legs.map(({ low }) => cover(low, -11, 1, (i, j, k) => { const s = side(i); if (j === -11) return s < 3 && k > -3 && k < 5 ? '#7a4f8f' : undefined; if (j < -7) return s < 3 ? tuft(['#e58fbd', '#f0a3cb', '#dd82b3'], i, j, k) : undefined; if (k > 2) return; return j > -4 ? (j < -1 && fur(i, j, k) ? tuft(SNOW, i, j, k) : undefined) : tuft(['#e58fbd', '#f0a3cb', '#dd82b3'], i, j, k); }));
+  const tights = legs.map(({ up, low }) => { const c = (g, y0) => { const m = joint(g, 0, 0, 0, [-2, y0, -2, 2, 0, 2], () => '#4a3a7c'); m.scale.set(1.07, 1.005, 1.07); return m; }; return [c(up, -8), c(low, -8)]; }).flat();
+  const skates = legs.map(({ low }) => { const g = cover(low, -10, 0, (i, j, k) => { const s = side(i); if (j < -7) return s < 3 && k < 5 && k > -3 ? (j === -10 ? '#7a4f8f' : k === 4 && j === -8 ? undefined : '#ffffff') : undefined; if (k > 2 || j > -3) return; return k === 2 && s === 0 ? '#ff8fd0' : j === -3 ? '#ffd3ea' : '#ffffff'; }), metal = new THREE.MeshBasicMaterial({ color: '#e2f7ff' }); for (const [w, h, d, y, z] of [[0.022, 0.05, 0.47, -0.655, 0.07], [0.028, 0.08, 0.05, -0.6, -0.08], [0.028, 0.08, 0.05, -0.6, 0.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), metal); m.position.set(0, y, z); g.add(m); } return g; });
+  const hand = new THREE.Group(); hand.position.set(0, 0.16, 0.46); chest.add(hand); // what she carries in front of her
+  const wear = { winter: false, skates: false }, dress = () => { for (const m of [...winter, ...tights]) m.visible = wear.winter; for (const m of boots) m.visible = wear.winter && !wear.skates; for (const m of skates) m.visible = wear.skates; wings.visible = !wear.winter; }; dress();
+
+  root.scale.setScalar(1.18); let phase = 0, blink = 2, spinning = 0; const now = {}, sway = { x: 0, z: 0, vx: 0, vz: 0 }, last = new THREE.Vector3(), w = new THREE.Vector3(), inv = new THREE.Quaternion();
+  // Poses. l and r are her two sides (her weight is on the leg that stays down). Legs: ll swing (+ is back), lz out, lk knee. Arms: la swing (- is up), lo out, le elbow.
+  const REST = { hy: 0, pitch: 0, lean: 0, twist: 0, bow: 0, ll: 0, rl: 0, lz: -0.03, rz: 0.03, lk: 0.05, rk: 0.05, la: 0, ra: 0, lo: 0.16, ro: 0.16, le: -0.25, re: -0.25 };
+  const POSES = {
+    sit: { lean: -0.06, ll: -1.5, rl: -1.5, lz: -0.08, rz: 0.08, lk: 1.45, rk: 1.45, la: -0.5, ra: -0.5, le: -0.5, re: -0.5 },
+    type: { lean: 0.1, ll: -1.5, rl: -1.5, lz: -0.08, rz: 0.08, lk: 1.45, rk: 1.45, la: -0.85, ra: -0.85, lo: 0.02, ro: 0.02, le: -0.7, re: -0.7 },
+    listen: { lean: -0.06, ll: -1.5, rl: -1.5, lz: -0.08, rz: 0.08, lk: 1.45, rk: 1.45, la: -1.0, ra: -1.0, lo: -0.12, ro: -0.12, le: -1.0, re: -1.0, bow: 0.25 },
+    lace: { lean: 0.75, ll: -1.45, rl: -1.45, lz: -0.05, rz: 0.05, lk: 1.2, rk: 1.2, la: -0.95, ra: -0.95, lo: -0.05, ro: -0.05, le: -0.2, re: -0.2, bow: 0.25 },
+    lie: { ll: 0, rl: 0.06, lk: 0.05, rk: 0.12, la: -0.35, ra: -0.35, lo: 0.2, ro: 0.2, le: -1.5, re: -1.5 },
+    use: { lean: 0.12, la: -1.15, ra: -0.95, lo: 0, ro: 0.05, le: -0.45, re: -0.55, bow: 0.12 },
+    // skating
+    back: { lean: 0.2, ll: 0.1, rl: -0.25, lk: 0.35, rk: 0.45, la: 0.1, ra: 0.1, lo: 1.15, ro: 1.15, le: -0.12, re: -0.12 },
+    prep: { lean: 0.42, ll: -0.55, lk: 1.05, rl: 0.85, rk: 0.35, la: 0.7, ra: 0.7, lo: 0.5, ro: 0.5, le: -0.1, re: -0.1 },
+    pick: { lean: 0.5, ll: -0.6, lk: 1.15, rl: 1.05, rk: 0.05, la: -0.6, ra: 0.8, lo: 0.7, ro: 0.7, le: -0.1, re: -0.1 },
+    swing: { lean: 0.05, ll: 0.05, lk: 0.1, rl: -1.35, rk: 1.05, la: -1.9, ra: -1.9, lo: 0.2, ro: 0.2, le: -0.4, re: -0.4 },
+    air: { lean: 0.02, ll: 0.06, rl: -0.1, lz: 0.1, rz: -0.1, lk: 0.08, rk: 0.1, la: -1.0, ra: -1.0, lo: -0.32, ro: -0.32, le: -1.75, re: -1.75 },
+    land: { lean: 0.3, rl: -0.42, rk: 0.8, ll: 1.05, lk: 0.02, lz: -0.2, la: -0.1, ra: -0.1, lo: 1.45, ro: 1.45, le: -0.05, re: -0.05, bow: -0.25 },
+    spin: { rl: -0.45, rk: 1.2, rz: -0.1, la: -2.85, ra: -2.85, lo: 0.1, ro: 0.1, le: -0.35, re: -0.35, bow: -0.15 },
+    sitspin: { lean: 0.55, ll: -1.75, lk: 2.15, rl: -1.4, rk: 0.02, rz: 0.12, la: -1.35, ra: -1.35, lo: 0.05, ro: 0.05, le: -0.1, re: -0.1 },
+    camel: { pitch: 1.32, lean: -0.08, ll: -1.32, lk: 0.05, rl: 0.22, rk: 0.02, la: 0.1, ra: 0.1, lo: 1.35, ro: 1.35, le: 0, re: 0, bow: -0.7 },
+    layback: { lean: -0.75, ll: 0.05, rl: 0.55, rk: 1.25, rz: 0.3, la: -2.5, ra: -2.5, lo: 0.55, ro: 0.55, le: -0.7, re: -0.7, bow: -0.55 },
+    biellmann: { pitch: 0.3, lean: -0.62, ll: -0.3, lk: 0.03, rl: 2.45, rk: 0.75, la: -3.0, ra: -3.0, lo: 0.05, ro: 0.05, le: -0.35, re: -0.35, bow: -0.35 },
+    bow: { lean: 0.95, ll: 0.12, rl: 0.75, lk: 0.25, rk: 0.2, la: -0.6, ra: 0.5, lo: 1.1, ro: 1.1, le: -0.2, re: -0.2, bow: 0.3 },
+  }, FEET = new Set(['back', 'prep', 'pick', 'land', 'spin', 'sitspin', 'camel', 'layback', 'biellmann', 'bow', 'skate']);
   return {
-    root, face: paint, feet: legs.map((l) => l.low),
-    // act: 'ride', 'walk' or 'jump'. speed 0..1
-    pose(dt, t, act, speed = 0, rise = 0) {
-      phase += dt * (act === 'skate' ? 2.6 + speed * 2.6 : 5 + speed * 8.5); const s = Math.sin(phase), c = Math.cos(phase), v = act === 'walk' ? speed : 0, idle = Math.sin(t * 1.9) * 0.03;
-      const want = act === 'ride' ? { hy: 0, lean: 0.2 + rise * 0.25, head: -0.14, ll: -1.18, rl: -1.18, lz: -0.5, rz: 0.5, lk: 1.35, rk: 1.35, la: -0.95 - idle, ra: -0.95 - idle, az: 0.16, le: -0.35, re: -0.35 }
-        : act === 'jump' ? { hy: 0, lean: 0.1, head: -0.1, ll: -1, rl: 0.35, lz: -0.05, rz: 0.05, lk: 1.4, rk: 0.7, la: -2.4, ra: -2.1, az: 0.65, le: -0.3, re: -0.3 }
-        : act === 'skate' ? { hy: -0.06 - 0.05 * speed, lean: 0.12 + 0.3 * speed, head: -0.1 - 0.12 * speed, ll: 0.1 + Math.max(0, s) * 0.75 * speed, rl: 0.1 + Math.max(0, -s) * 0.75 * speed, lz: -0.04 - Math.max(0, s) * 0.55 * speed, rz: 0.04 + Math.max(0, -s) * 0.55 * speed, lk: 0.18 + Math.max(0, -s) * 0.45 * speed, rk: 0.18 + Math.max(0, s) * 0.45 * speed, la: -s * 0.5 * speed, ra: s * 0.5 * speed, az: 0.35 + 0.5 * speed, le: -0.2, re: -0.2 }
-        : act === 'spin' ? { hy: 0.02, lean: 0, head: -0.15, ll: 0, rl: -0.5, lz: 0, rz: -0.08, lk: 0.05, rk: 1.3, la: -2.75, ra: -2.75, az: 0.12, le: -0.35, re: -0.35 }
-        : act === 'sit' ? { hy: 0, lean: -0.08 + idle, head: 0.02, ll: -1.5, rl: -1.5, lz: -0.08, rz: 0.08, lk: 1.45, rk: 1.45, la: -0.5, ra: -0.5, az: 0.14, le: -0.5, re: -0.5 }
-        : act === 'lie' ? { hy: 0, lean: idle * 0.5, head: 0.05, ll: 0, rl: 0.06, lz: -0.05, rz: 0.05, lk: 0.05, rk: 0.12, la: -0.35, ra: -0.35, az: 0.2, le: -1.5, re: -1.5 }
-          : { hy: Math.abs(c) * 0.075 * v - 0.02 * v, lean: 0.17 * v + idle * 0.5, head: -0.1 * v + idle, ll: s * 0.95 * v, rl: -s * 0.95 * v, lz: -0.03, rz: 0.03, lk: 0.12 + Math.max(0, -c) * 1.35 * v, rk: 0.12 + Math.max(0, c) * 1.35 * v, la: -s * 0.95 * v + 0.05, ra: s * 0.95 * v + 0.05, az: 0.16 + 0.06 * v + idle, le: -0.25 - 1.05 * v, re: -0.25 - 1.05 * v };
-      const k = 1 - Math.exp(-dt * (act === 'walk' && v > 0.2 ? 26 : 11)); for (const n in want) now[n] = (now[n] ?? want[n]) + (want[n] - (now[n] ?? want[n])) * k;
-      hips.position.y = 0.98 + now.hy; chest.rotation.x = now.lean; chest.rotation.y = s * 0.12 * v; hips.rotation.y = -s * 0.1 * v; head.rotation.x = now.head - now.lean * 0.6; head.rotation.y = act === 'walk' && !v ? Math.sin(t * 0.6) * 0.22 : 0; head.rotation.z = act === 'still' ? 0 : Math.sin(t * 0.8) * 0.035;
-      legs[0].up.rotation.set(now.ll, 0, now.lz); legs[1].up.rotation.set(now.rl, 0, now.rz); legs[0].low.rotation.x = now.lk; legs[1].low.rotation.x = now.rk; arms[0].up.rotation.set(now.la, 0, -now.az); arms[1].up.rotation.set(now.ra, 0, now.az); arms[0].low.rotation.x = now.le; arms[1].low.rotation.x = now.re;
+    root, face: paint, wear, dress,
+    hold(o) { hand.clear(); if (o) hand.add(o); }, get held() { return hand.children[0] ?? null; },
+    pose(dt, t, act, speed = 0) {
+      phase += dt * (act === 'skate' ? 2.6 + speed * 2.6 : 5 + speed * 8.5); const s = Math.sin(phase), c = Math.cos(phase), v = act === 'walk' ? speed : 0, idle = Math.sin(t * 1.9) * 0.03, full = hand.children.length > 0 && (act === 'walk' || act === 'skate');
+      const want = { ...REST, ...(POSES[act] ?? {}) };
+      if (act === 'jump') Object.assign(want, { lean: 0.1, bow: 0.1, ll: -1, rl: 0.35, lk: 1.4, rk: 0.7, la: -2.4, ra: -2.1, lo: 0.65, ro: 0.65 });
+      else if (act === 'skate') Object.assign(want, { lean: 0.12 + 0.3 * speed, bow: -0.05, ll: 0.1 + Math.max(0, s) * 0.75 * speed - 0.25, rl: 0.1 + Math.max(0, -s) * 0.75 * speed - 0.25, lz: -0.04 - Math.max(0, s) * 0.5 * speed, rz: 0.04 + Math.max(0, -s) * 0.5 * speed, lk: 0.4 + Math.max(0, -s) * 0.45 * speed, rk: 0.4 + Math.max(0, s) * 0.45 * speed, la: -s * 0.5 * speed, ra: s * 0.5 * speed, lo: 0.35 + 0.5 * speed, ro: 0.35 + 0.5 * speed, le: -0.2, re: -0.2 });
+      else if (act === 'walk') Object.assign(want, { hy: Math.abs(c) * 0.075 * v - 0.02 * v, lean: 0.17 * v + idle * 0.5, bow: idle, ll: s * 0.95 * v, rl: -s * 0.95 * v, lk: 0.12 + Math.max(0, -c) * 1.35 * v, rk: 0.12 + Math.max(0, c) * 1.35 * v, la: -s * 0.95 * v + 0.05, ra: s * 0.95 * v + 0.05, lo: 0.16 + 0.06 * v + idle, ro: 0.16 + 0.06 * v + idle, le: -0.25 - 1.05 * v, re: -0.25 - 1.05 * v });
+      else if (act === 'use') { want.la += Math.sin(t * 7) * 0.16; want.ra += Math.cos(t * 7) * 0.16; } else if (act === 'type') { want.le += Math.sin(t * 13) * 0.08; want.re += Math.cos(t * 11) * 0.08; } else if (act === 'eat') Object.assign(want, POSES.sit, { la: -0.9 + Math.sin(t * 4) * 0.35, le: -1.35, ra: -0.7, re: -0.6, lean: 0.08 }); else if (act === 'sit' || act === 'listen') want.lean += idle; else if (act === 'lace') want.la += Math.sin(t * 9) * 0.12;
+      if (full) Object.assign(want, { la: -0.75, ra: -0.75, lo: 0.02, ro: 0.02, le: -0.75, re: -0.75 }); if (wear.winter) { want.lo += 0.12; want.ro += 0.12; }
+      const k = 1 - Math.exp(-dt * (act === 'walk' && v > 0.2 ? 26 : act === 'air' ? 20 : 11)); for (const n in want) now[n] = (now[n] ?? want[n]) + (want[n] - (now[n] ?? want[n])) * k;
+      // on the ice her height follows from the leg that she stands on
+      const reach = (a, b) => 0.43 * Math.cos(a + now.pitch) + 0.55 * Math.cos(a + b + now.pitch); spinning += ((FEET.has(act) ? 1 : 0) - spinning) * k; hips.position.y = 0.98 + now.hy + (Math.max(reach(now.ll, now.lk), reach(now.rl, now.rk)) - 0.98) * spinning; hips.rotation.x = now.pitch;
+      chest.rotation.x = now.lean; chest.rotation.y = s * 0.12 * v + now.twist; hips.rotation.y = -s * 0.1 * v; head.rotation.x = now.bow - now.lean * 0.6; head.rotation.y = act === 'walk' && !v ? Math.sin(t * 0.6) * 0.22 : 0; head.rotation.z = Math.sin(t * 0.8) * 0.035;
+      legs[0].up.rotation.set(now.ll, 0, now.lz); legs[1].up.rotation.set(now.rl, 0, now.rz); legs[0].low.rotation.x = now.lk; legs[1].low.rotation.x = now.rk; arms[0].up.rotation.set(now.la, 0, -now.lo); arms[1].up.rotation.set(now.ra, 0, now.ro); arms[0].low.rotation.x = now.le; arms[1].low.rotation.x = now.re;
       // her hair lags behind, like on a spring
       root.getWorldPosition(w); const move = w.clone().sub(last).divideScalar(Math.max(dt, 0.008)); last.copy(w); if (move.length() > 80) move.set(0, 0, 0); move.applyQuaternion(root.getWorldQuaternion(inv).invert()); const gx = THREE.MathUtils.clamp(move.z * 0.055, -0.4, 1.15) - move.y * 0.02, gz = THREE.MathUtils.clamp(-move.x * 0.05, -0.6, 0.6);
       sway.vx += ((gx - sway.x) * 60 - sway.vx * 7) * dt; sway.vz += ((gz - sway.z) * 60 - sway.vz * 7) * dt; sway.x += sway.vx * dt; sway.z += sway.vz * dt; tails.forEach((g, i) => g.rotation.set(sway.x + Math.sin(t * 2.2 + i) * 0.05 + (v ? s * 0.08 : 0), 0, sway.z + (i ? 1 : -1) * (0.05 + Math.max(0, sway.x) * 0.25)));

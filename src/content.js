@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 
 // The first site. The project apps, their pictures and the CV live there, so this house stays small.
-const SITE = 'https://fearlessturtle.github.io';
+export const SITE = 'https://fearlessturtle.github.io';
 
 export const me = {
   name: 'Milena Larissa Ünal',
@@ -91,3 +91,17 @@ export const projects = [
     links: [{ label: 'See the code', url: 'https://github.com/haxala1r/se302' }],
   },
 ];
+
+// The songs of the music player. They play in YouTube's own player,
+// and the songs made by the browser follow them.
+//   file      the name on the screen of the music player
+//   youtube   the letters after watch?v= in the address of the video
+export const songs = [
+  { artist: 'Britney Spears', title: 'Gimme More', file: 'gimme_more.mp4', youtube: 'elueA2rofoo' },
+  { artist: 'Britney Spears', title: 'Criminal', file: 'criminal.mp4', youtube: 's6b33PTbGxk' },
+  { artist: 'Britney Spears', title: 'Oops!... I Did It Again', file: 'oops_i_did_it_again.mp4', youtube: 'CduA0TULnow' },
+  { artist: 'Britney Spears', title: '...Baby One More Time', file: 'baby_one_more_time.mp4', youtube: 'C-u5WLJ9Yk4' },
+];
+
+// The song in the headphones on the desk.
+export const song = { artist: 'sombr', title: 'undressed', youtube: 'CtRn6eqVnvY', start: 124 };

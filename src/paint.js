@@ -24,7 +24,7 @@ export const arrow = (text, color, dir) => paint(512, 150, (x, w, h) => {
 });
 // Looking in from the street: a warm room with shelves, lamps and plants.
 export const lookIn = (kind, w = 700, h = 460) => paint(w, h, (x) => {
-  const r = rng(kind * 13 + 5); x.fillStyle = fall(x, h, kind === 1 ? ['#ffb3a6', '#ffc79a', '#ff9f8f'] : ['#ffcf83', '#ffdf9f', '#f6a25c']); x.fillRect(0, 0, w, h);
+  const r = rng(kind * 13 + 5); x.fillStyle = fall(x, h, kind === 1 ? ['#ffb3a6', '#ffc79a', '#ff9f8f'] : kind === 3 ? ['#ffc3a0', '#ffb0b8', '#c98ad0'] : ['#ffcf83', '#ffdf9f', '#f6a25c']); x.fillRect(0, 0, w, h);
   const lamp = (a, b, q, c = '255,250,215') => { const g = x.createRadialGradient(a, b, 0, a, b, q); g.addColorStop(0, `rgba(${c},.95)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(0, 0, w, h); };
   if (kind === 0) { // the kitchen
     x.fillStyle = '#d98a55'; x.fillRect(0, h * 0.66, w, h * 0.34); x.fillStyle = '#a95d47'; for (let i = 0; i < 7; i++) x.fillRect(i * w / 7 + 3, h * 0.7, w / 7 - 6, h * 0.3); x.fillStyle = '#fff0cf'; x.fillRect(0, h * 0.64, w, 10);
@@ -33,6 +33,8 @@ export const lookIn = (kind, w = 700, h = 460) => paint(w, h, (x) => {
   } else if (kind === 1) { // upstairs, the bed and the shelves
     x.fillStyle = '#ffe9dc'; x.fillRect(0, h * 0.24, w * 0.7, 9); for (let i = 0; i < 15; i++) { x.fillStyle = ['#ff7fae', '#fff', '#8fd8e8', '#b89bf0'][i % 4]; const q = 20 + r() * 34; x.fillRect(w * (0.03 + i * 0.044), h * 0.24 - q, 18, q); }
     x.fillStyle = '#c9577f'; x.beginPath(); x.roundRect(w * 0.12, h * 0.62, w * 0.6, h * 0.5, 40); x.fill(); x.fillStyle = '#ffe3ee'; for (const a of [0.17, 0.35]) { x.beginPath(); x.roundRect(w * a, h * 0.5, w * 0.16, h * 0.17, 24); x.fill(); } x.fillStyle = '#d96a86'; for (let i = 0; i < 6; i++) x.fillRect(w * 0.82 + i * 21, 0, 15, h); lamp(w * 0.76, h * 0.38, 150);
+  } else if (kind === 3) { // the music room
+    x.fillStyle = '#7a4a9c'; x.fillRect(0, h * 0.7, w, h * 0.3); lamp(w * 0.72, h * 0.3, 230); x.fillStyle = '#2a1840'; x.beginPath(); x.moveTo(w * 0.16, h * 0.62); x.lineTo(w * 0.72, h * 0.62); x.lineTo(w * 0.66, h * 0.2); x.quadraticCurveTo(w * 0.4, h * 0.3, w * 0.18, h * 0.5); x.fill(); x.fillRect(w * 0.14, h * 0.6, w * 0.62, h * 0.1); for (const a of [0.2, 0.45, 0.7]) x.fillRect(w * a, h * 0.68, 12, h * 0.3); x.fillStyle = '#fff'; x.fillRect(w * 0.62, h * 0.635, w * 0.12, 8);
   } else { x.fillStyle = '#c0745a'; x.fillRect(w * 0.1, h * 0.55, w * 0.8, h * 0.45); lamp(w * 0.5, h * 0.3, 260); }
   x.fillStyle = 'rgba(46,96,74,.9)'; for (let j = 0; j < 3; j++) { const a = w * (0.03 + j * 0.44); for (let i = 0; i < 12; i++) { x.beginPath(); x.ellipse(a + r() * 50, h * 0.93 - r() * 90, 9, 27, r() * 3, 0, 7); x.fill(); } }
 });
@@ -48,4 +50,18 @@ export const ice = () => paint(1024, 1024, (x, w, h) => {
   const r = rng(31); x.fillStyle = '#9fd3f2'; x.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const a = r() * w, b = r() * h, q = 40 + r() * 150, g = x.createRadialGradient(a, b, 0, a, b, q); g.addColorStop(0, i % 3 ? 'rgba(235,250,255,.35)' : 'rgba(70,130,210,.3)'); g.addColorStop(1, 'rgba(160,210,240,0)'); x.fillStyle = g; x.fillRect(a - q, b - q, q * 2, q * 2); }
   const crack = (a, b, t, len, wide) => { x.strokeStyle = `rgba(248,254,255,${0.35 + wide * 0.18})`; x.lineWidth = wide; x.beginPath(); x.moveTo(a, b); for (let i = 0; i < len; i++) { t += (r() - 0.5) * 0.7; a += Math.cos(t) * 22; b += Math.sin(t) * 22; x.lineTo(a, b); if (wide > 1 && r() < 0.16) { x.stroke(); crack(a, b, t + (r() - 0.5) * 2, len / 2, wide * 0.6); x.beginPath(); x.moveTo(a, b); x.lineWidth = wide; } } x.stroke(); };
   for (let i = 0; i < 15; i++) crack(r() * w, r() * h, r() * 6.3, 18, 1 + r() * 2.2); for (let i = 0; i < 220; i++) { x.fillStyle = `rgba(255,255,255,${r() * 0.5})`; x.beginPath(); x.arc(r() * w, r() * h, r() * 3, 0, 7); x.fill(); }
+});
+
+// The northern lights over snowy hills, as the windows show them.
+export const lights = (w, h, seed = 5) => paint(w, h, (x) => {
+  const r = rng(seed); x.fillStyle = fall(x, h, ['#0b0c34', '#1d1b5e', '#4a2f8a', '#a35c9e']); x.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,245,255,${r() * 0.9})`; const q = 0.8 + r() ** 5 * 3; x.beginPath(); x.arc(r() * w, r() * h * 0.7, q, 0, 7); x.fill(); }
+  x.globalCompositeOperation = 'lighter'; for (const [y, c, a] of [[0.2, '70,255,200', 0.32], [0.3, '150,110,255', 0.34], [0.12, '255,110,200', 0.22]]) for (let i = 0; i < w; i += 5) { const top = h * (y + Math.sin(i / w * 7 + y * 20) * 0.07 + Math.sin(i / w * 17) * 0.025), len = h * (0.2 + 0.1 * Math.sin(i / w * 23 + y * 9)), g = x.createLinearGradient(0, top - len, 0, top + len * 0.3); g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(0.8, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(i, top - len, 6, len * 1.3); } x.globalCompositeOperation = 'source-over';
+  for (const [b, c, k] of [[0.66, '#5a58b0', 0.05], [0.75, '#7d7ccb', 0.06], [0.85, '#a9a7e6', 0.05]]) { x.fillStyle = c; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 8) x.lineTo(i, h * (b + Math.sin(i / w * 6 + b * 30) * k + Math.sin(i / w * 15 + b * 12) * k * 0.3)); x.lineTo(w, h); x.fill(); }
+});
+// Wood laid in a zigzag.
+export const herring = (tones = ['#c08a62', '#b57c56', '#cf9b70', '#a96f4d']) => paint(1024, 1024, (x) => {
+  // 4 by 16 planks make one square, so the picture repeats without a seam
+  const L = 256, B = 64, S = Math.SQRT1_2, size = L * S * 8, r = rng(4), pick = Array.from({ length: 128 }, () => r()); x.scale(1024 / size, 1024 / size); x.fillStyle = '#7d4c35'; x.fillRect(0, 0, size, size);
+  const plank = (a, b, q, n) => { x.save(); x.translate(a, b); x.rotate(q); x.fillStyle = tones[Math.floor(pick[n] * 4)]; x.fillRect(1.5, 1.5, L - 3, B - 3); for (let i = 0; i < 10; i++) { const u = (pick[n] * 97 + i * 0.37) % 1, v = (pick[n] * 53 + i * 0.61) % 1; x.fillStyle = `rgba(80,40,22,${u * 0.14})`; x.fillRect(4 + u * 90, 4 + v * (B - 10), 60 + v * 100, 1.5); } x.restore(); };
+  for (let j = -10; j < 30; j++) for (let i = -2; i < 6; i++) { const a = i * L * S * 2, b = j * B / S, n = (((i + 4) % 4) * 16 + ((j + 16) % 16)) * 2; plank(a, b, Math.PI / 4, n); plank(a + L * S * 2, b, (Math.PI / 4) * 3, n + 1); }
 });
